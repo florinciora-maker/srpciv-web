@@ -81,8 +81,11 @@ Echipa SRPCIV Gorj"""
     # Dacă avem date reale de SMTP, trimitem e-mailul real. Altfel, simulăm trimiterea în consolă.
     if smtp_server and smtp_user and smtp_pass:
         try:
-            server = smtplib.SMTP(smtp_server, int(smtp_port))
-            server.starttls()
+            if int(smtp_port) == 465:
+                server = smtplib.SMTP_SSL(smtp_server, int(smtp_port))
+            else:
+                server = smtplib.SMTP(smtp_server, int(smtp_port))
+                server.starttls()
             server.login(smtp_user, smtp_pass)
             server.send_message(msg)
             server.quit()
