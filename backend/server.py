@@ -40,6 +40,7 @@ class ReservationCreate(BaseModel):
     cnp: str
     email: str
     date: str
+    time: str
 
 class Reservation(ReservationCreate):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))

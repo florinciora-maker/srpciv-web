@@ -13,7 +13,8 @@
     "firstName": "Ion",
     "cnp": "1234567890123",
     "email": "ion@exemplu.ro",
-    "date": "2026-06-15"
+    "date": "2026-06-15",
+    "time": "09:30"
   }
   ```
 - **Response (JSON)**:
@@ -26,6 +27,7 @@
     "cnp": "1234567890123",
     "email": "ion@exemplu.ro",
     "date": "2026-06-15",
+    "time": "09:30",
     "created_at": "2026-05-29T12:00:00Z"
   }
   ```

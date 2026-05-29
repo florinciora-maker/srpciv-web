@@ -1,16 +1,42 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/card";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Button } from "../components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
-import { CheckCircle2, Calendar as CalendarIcon, Loader2 } from 'lucide-react';
+import { Calendar } from "../components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
+import { CheckCircle2, Calendar as CalendarIcon, Loader2, Clock } from 'lucide-react';
 import { toast } from "sonner";
 import axios from 'axios';
+import { format, isWeekend, isBefore, startOfDay, isSameDay, lastDayOfMonth, subDays, getDay, parseISO } from 'date-fns';
+import { ro } from 'date-fns/locale';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
+
+const serviceDurations = {
+  "Comandă plăcuțe numere": 3,
+  "Programare la proba practică": 5,
+  "Înmatriculare / Transcriere auto": 10,
+  "Preschimbare permis conducere": 5,
+};
+
+// Sărbători legale 2026 (Zile nelucrătoare)
+const holidays2026 = [
+  new Date(2026, 0, 1), new Date(2026, 0, 2), // Anul Nou
+  new Date(2026, 0, 6), new Date(2026, 0, 7), // Boboteaza, Sf. Ioan
+  new Date(2026, 0, 24), // Ziua Unirii Principatelor
+  new Date(2026, 3, 10), new Date(2026, 3, 13), // Vinerea Mare, Luni Paște
+  new Date(2026, 4, 1), // Ziua Muncii
+  new Date(2026, 5, 1), // Ziua Copilului
+  new Date(2026, 5, 21), new Date(2026, 5, 22), // Rusalii
+  new Date(2026, 7, 15), // Adormirea Maicii Domnului
+  new Date(2026, 10, 30), // Sfântul Andrei
+  new Date(2026, 11, 1), // Ziua Națională
+  new Date(2026, 11, 25), new Date(2026, 11, 26) // Crăciunul
+];
 
 export default function Rezervari() {
   const [searchParams] = useSearchParams();
@@ -18,45 +44,101 @@ export default function Rezervari() {
   
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    serviceType: "",
-    firstName: "",
-    lastName: "",
-    cnp: "",
-    email: "",
-    date: ""
-  });
+  
+  const [serviceType, setServiceType] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [cnp, setCnp] = useState("");
+  const [email, setEmail] = useState("");
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedTime, setSelectedTime] = useState("");
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
-  // Dacă parametrul din URL se schimbă, completăm formularul automat
   useEffect(() => {
-    if (queryService && queryService !== formData.serviceType) {
-      setFormData(prev => ({ ...prev, serviceType: queryService }));
+    if (queryService && queryService !== serviceType) {
+      setServiceType(queryService);
     }
   }, [queryService]);
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+  // Reset time if date or service changes
+  useEffect(() => {
+    setSelectedTime("");
+  }, [selectedDate, serviceType]);
+
+  const isHoliday = (date) => holidays2026.some(h => isSameDay(date, h));
+  
+  const isLastFriday = (date) => {
+    const endOfMonth = lastDayOfMonth(date);
+    let lastFriday = endOfMonth;
+    while (getDay(lastFriday) !== 5) {
+      lastFriday = subDays(lastFriday, 1);
+    }
+    return isSameDay(date, lastFriday);
   };
 
-  const handleSelectChange = (value) => {
-    setFormData(prev => ({ ...prev, serviceType: value }));
+  const isDateDisabled = (date) => {
+    return isWeekend(date) || 
+           isBefore(date, startOfDay(new Date())) || 
+           isHoliday(date) || 
+           isLastFriday(date); // Ultima vineri din lună (pregătire profesională)
   };
+
+  const availableSlots = useMemo(() => {
+    if (!selectedDate || !serviceType) return [];
+    
+    const duration = serviceDurations[serviceType];
+    const isFriday = getDay(selectedDate) === 5;
+    const slots = [];
+    
+    // Dimineața: 08:30 - 12:00
+    let current = 8 * 60 + 30; // 510
+    let endMorning = 12 * 60; // 720
+    while (current + duration <= endMorning) {
+      slots.push(`${String(Math.floor(current/60)).padStart(2, '0')}:${String(current%60).padStart(2, '0')}`);
+      current += duration;
+    }
+    
+    // După-amiaza: 12:30 - 15:30 (L-J) sau 12:30 - 13:30 (Vineri)
+    current = 12 * 60 + 30; // 750
+    let endAfternoon = isFriday ? 13 * 60 + 30 : 15 * 60 + 30;
+    while (current + duration <= endAfternoon) {
+      slots.push(`${String(Math.floor(current/60)).padStart(2, '0')}:${String(current%60).padStart(2, '0')}`);
+      current += duration;
+    }
+    
+    return slots;
+  }, [selectedDate, serviceType]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!selectedDate || !selectedTime) {
+      toast.error("Date incomplete", { description: "Vă rugăm să alegeți data și ora." });
+      return;
+    }
+    
     setIsLoading(true);
+    const dateStr = format(selectedDate, 'yyyy-MM-dd');
+    
+    const formData = {
+      serviceType,
+      lastName,
+      firstName,
+      cnp,
+      email,
+      date: dateStr,
+      time: selectedTime
+    };
     
     try {
       await axios.post(`${API}/rezervari`, formData);
       setIsSubmitted(true);
       toast.success("Programare realizată cu succes!", {
-        description: `V-ați programat pentru ${formData.date}. Vă așteptăm la ghișeu.`,
+        description: `V-ați programat pe ${format(selectedDate, 'dd.MM.yyyy')} la ora ${selectedTime}.`,
       });
     } catch (error) {
       console.error("Eroare la salvarea rezervării:", error);
       toast.error("A apărut o eroare", {
-        description: "Nu am putut procesa programarea. Vă rugăm să încercați din nou.",
+        description: "Nu am putut procesa programarea. Încercați din nou.",
       });
     } finally {
       setIsLoading(false);
@@ -71,26 +153,38 @@ export default function Rezervari() {
         </div>
         <h2 className="text-2xl font-bold text-slate-800 text-center">Programare Confirmată</h2>
         <p className="text-slate-600 text-center max-w-md">
-          Vă mulțumim, {formData.firstName}! Programarea dvs. pentru <span className="font-semibold text-slate-800">{formData.serviceType}</span> în data de <span className="font-semibold text-slate-800">{formData.date}</span> a fost înregistrată cu succes în baza noastră de date.
+          Vă mulțumim, {firstName}! Programarea dvs. a fost înregistrată cu succes în baza noastră de date.
         </p>
-        <div className="bg-slate-50 p-6 rounded-lg border border-slate-200 w-full max-w-md mt-6">
-          <p className="text-sm text-slate-500 mb-2">Detalii rezervare:</p>
-          <ul className="space-y-2 text-sm text-slate-700">
-            <li><strong>Nume:</strong> {formData.lastName} {formData.firstName}</li>
-            <li><strong>CNP:</strong> {formData.cnp}</li>
-            <li><strong>Email:</strong> {formData.email}</li>
+        <div className="bg-slate-50 p-6 rounded-lg border border-slate-200 w-full max-w-md mt-6 shadow-sm">
+          <p className="text-sm text-slate-500 mb-4 border-b pb-2">Detalii rezervare:</p>
+          <ul className="space-y-3 text-sm text-slate-700">
+            <li className="flex justify-between">
+              <span className="text-slate-500">Serviciu:</span>
+              <span className="font-semibold text-right max-w-[200px]">{serviceType}</span>
+            </li>
+            <li className="flex justify-between">
+              <span className="text-slate-500">Nume complet:</span>
+              <span className="font-semibold">{lastName} {firstName}</span>
+            </li>
+            <li className="flex justify-between">
+              <span className="text-slate-500">CNP:</span>
+              <span className="font-semibold">{cnp}</span>
+            </li>
+            <li className="flex justify-between">
+              <span className="text-slate-500">Data și Ora:</span>
+              <span className="font-semibold text-blue-700">{format(selectedDate, 'dd.MM.yyyy')} - {selectedTime}</span>
+            </li>
           </ul>
         </div>
         <Button onClick={() => {
           setIsSubmitted(false);
-          setFormData({
-            serviceType: queryService || "",
-            firstName: "",
-            lastName: "",
-            cnp: "",
-            email: "",
-            date: ""
-          });
+          setServiceType(queryService || "");
+          setLastName("");
+          setFirstName("");
+          setCnp("");
+          setEmail("");
+          setSelectedDate(null);
+          setSelectedTime("");
         }} variant="outline" className="mt-8">
           Efectuează o nouă programare
         </Button>
@@ -102,108 +196,166 @@ export default function Rezervari() {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <h1 className="text-3xl font-bold text-slate-800 border-b pb-4">Rezervare on line servicii</h1>
       
-      <div className="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-lg text-sm text-blue-900 shadow-sm">
-        <p className="mb-2"><strong>Atenție:</strong> După efectuarea rezervării, aplicația nu va mai permite o altă rezervare decât după expirarea acesteia.</p>
-        <p>Solicitanții se vor prezenta la ghișeul pentru care s-a efectuat rezervarea la ora și data solicitată, având asupra lor dosarul complet cu documente, cartea de identitate și rezervarea listată.</p>
+      <div className="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-lg text-sm text-blue-900 shadow-sm flex flex-col md:flex-row gap-4 items-start">
+        <div className="flex-1">
+          <p className="mb-2"><strong>Atenție:</strong> Sistemul calculează automat durata alocată pentru fiecare tip de serviciu (între 3 și 10 minute). Programul de rezervări on-line exclude sărbătorile legale și ultima zi de vineri din lună (rezervată pregătirii profesionale).</p>
+          <p>La ghișeu, vă rugăm să vă prezentați exact la ora selectată, având asupra dumneavoastră actul de identitate și dosarul complet cu documente.</p>
+        </div>
       </div>
 
       <Card className="shadow-md border-slate-200 mt-8">
         <CardHeader className="bg-slate-50/50 border-b border-slate-100">
           <CardTitle className="text-xl text-slate-800">Formular de programare</CardTitle>
-          <CardDescription>Completați datele de mai jos pentru a rezerva un loc la ghișeu.</CardDescription>
+          <CardDescription>Completați datele pentru a vizualiza și rezerva intervalele de timp disponibile.</CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-8">
             
-            <div className="space-y-2">
-              <Label htmlFor="serviceType" className="text-slate-700">Tipul serviciului solicitat *</Label>
-              <Select onValueChange={handleSelectChange} required value={formData.serviceType}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Selectați serviciul" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Comandă plăcuțe numere">Comandă plăcuțe numere</SelectItem>
-                  <SelectItem value="Programare la proba practică">Programare la proba practică</SelectItem>
-                  <SelectItem value="Înmatriculare / Transcriere auto">Înmatriculare / Transcriere auto</SelectItem>
-                  <SelectItem value="Preschimbare permis conducere">Preschimbare permis conducere</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {/* Secțiunea 1: Serviciul și Datele Personale */}
+            <div className="space-y-6">
+              <h3 className="text-lg font-medium text-slate-800 border-b pb-2">1. Detalii solicitant și serviciu</h3>
+              <div className="space-y-2">
+                <Label htmlFor="serviceType" className="text-slate-700">Tipul serviciului solicitat *</Label>
+                <Select onValueChange={setServiceType} required value={serviceType}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Selectați serviciul" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Comandă plăcuțe numere">Comandă plăcuțe numere (3 min)</SelectItem>
+                    <SelectItem value="Preschimbare permis conducere">Preschimbare permis conducere (5 min)</SelectItem>
+                    <SelectItem value="Programare la proba practică">Programare la proba practică (5 min)</SelectItem>
+                    <SelectItem value="Înmatriculare / Transcriere auto">Înmatriculare / Transcriere auto (10 min)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <Label htmlFor="lastName" className="text-slate-700">Nume *</Label>
-                <Input 
-                  id="lastName" 
-                  name="lastName" 
-                  placeholder="ex: Popescu" 
-                  required 
-                  value={formData.lastName}
-                  onChange={handleInputChange}
-                />
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="lastName" className="text-slate-700">Nume *</Label>
+                  <Input 
+                    id="lastName" 
+                    placeholder="ex: Popescu" 
+                    required 
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="firstName" className="text-slate-700">Prenume *</Label>
+                  <Input 
+                    id="firstName" 
+                    placeholder="ex: Ion" 
+                    required 
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                  />
+                </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="firstName" className="text-slate-700">Prenume *</Label>
-                <Input 
-                  id="firstName" 
-                  name="firstName" 
-                  placeholder="ex: Ion" 
-                  required 
-                  value={formData.firstName}
-                  onChange={handleInputChange}
-                />
-              </div>
-            </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <Label htmlFor="cnp" className="text-slate-700">CNP / CUI *</Label>
-                <Input 
-                  id="cnp" 
-                  name="cnp" 
-                  placeholder="Introduceți CNP-ul" 
-                  required 
-                  maxLength={13}
-                  value={formData.cnp}
-                  onChange={handleInputChange}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-slate-700">Adresă de Email *</Label>
-                <Input 
-                  id="email" 
-                  name="email" 
-                  type="email" 
-                  placeholder="nume@exemplu.ro" 
-                  required 
-                  value={formData.email}
-                  onChange={handleInputChange}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="date" className="text-slate-700">Data dorită *</Label>
-              <div className="relative">
-                <Input 
-                  id="date" 
-                  name="date" 
-                  type="date" 
-                  required 
-                  min={new Date().toISOString().split("T")[0]}
-                  className="pl-10"
-                  value={formData.date}
-                  onChange={handleInputChange}
-                />
-                <CalendarIcon className="w-5 h-5 absolute left-3 top-2.5 text-slate-400" />
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label htmlFor="cnp" className="text-slate-700">CNP / CUI *</Label>
+                  <Input 
+                    id="cnp" 
+                    placeholder="Introduceți CNP-ul" 
+                    required 
+                    maxLength={13}
+                    value={cnp}
+                    onChange={(e) => setCnp(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email" className="text-slate-700">Adresă de E-mail *</Label>
+                  <Input 
+                    id="email" 
+                    type="email" 
+                    placeholder="nume@exemplu.ro" 
+                    required 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 flex justify-end">
-              <Button type="submit" disabled={isLoading} className="bg-blue-600 hover:bg-blue-700 text-white min-w-[200px] h-11 text-base">
+            {/* Secțiunea 2: Data și Ora */}
+            <div className="space-y-6 pt-4">
+              <h3 className="text-lg font-medium text-slate-800 border-b pb-2">2. Alegerea datei și a intervalului orar</h3>
+              
+              <div className="grid md:grid-cols-2 gap-8 items-start">
+                {/* Selector Dată */}
+                <div className="space-y-3">
+                  <Label className="text-slate-700">Data dorită *</Label>
+                  <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant={"outline"}
+                        className={`w-full justify-start text-left font-normal ${!selectedDate && "text-muted-foreground"}`}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {selectedDate ? format(selectedDate, "PPP", { locale: ro }) : <span>Alegeți o zi lucrătoare</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={(date) => {
+                          setSelectedDate(date);
+                          setIsCalendarOpen(false);
+                        }}
+                        disabled={isDateDisabled}
+                        initialFocus
+                        locale={ro}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  {!serviceType && <p className="text-sm text-slate-500 italic">Selectați un serviciu pentru a vedea disponibilitatea.</p>}
+                  {selectedDate && <p className="text-sm text-slate-500">Ați selectat data: <span className="font-semibold">{format(selectedDate, "dd MMMM yyyy", { locale: ro })}</span></p>}
+                </div>
+
+                {/* Selector Oră */}
+                <div className="space-y-3">
+                  <Label className="text-slate-700">Ora dorită *</Label>
+                  <div className="bg-slate-50 border rounded-lg p-4 h-64 overflow-y-auto">
+                    {!selectedDate ? (
+                      <div className="h-full flex flex-col items-center justify-center text-slate-400">
+                        <Clock className="w-8 h-8 mb-2 opacity-50" />
+                        <p className="text-sm text-center">Vă rugăm să selectați mai întâi data.</p>
+                      </div>
+                    ) : availableSlots.length === 0 ? (
+                      <div className="h-full flex flex-col items-center justify-center text-red-400">
+                        <p className="text-sm text-center">Nu există locuri disponibile pentru data selectată.</p>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-4 gap-2">
+                        {availableSlots.map(time => (
+                          <button
+                            key={time}
+                            type="button"
+                            onClick={() => setSelectedTime(time)}
+                            className={`py-2 px-1 text-sm font-medium rounded-md border transition-colors ${
+                              selectedTime === time 
+                              ? 'bg-blue-600 text-white border-blue-600' 
+                              : 'bg-white text-slate-700 border-slate-200 hover:border-blue-400 hover:bg-blue-50'
+                            }`}
+                          >
+                            {time}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {selectedTime && <p className="text-sm text-blue-700 font-medium">Interval rezervat: {selectedTime}</p>}
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-6 border-t border-slate-200 flex justify-end">
+              <Button type="submit" disabled={isLoading || !selectedDate || !selectedTime} className="bg-blue-600 hover:bg-blue-700 text-white min-w-[200px] h-12 text-base shadow-md">
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                     Se procesează...
                   </>
                 ) : (
