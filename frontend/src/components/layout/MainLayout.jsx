@@ -18,10 +18,7 @@ const defaultSidebar = [
   { label: 'Examinări', path: '/examinari' },
   { label: 'Înmatriculări', path: '/inmatriculari' },
   { label: 'Rezervări on-line', path: '/rezervari' },
-  { label: 'Noutăți', path: '#' },
-  { label: 'Organigramă', path: '#' },
   { label: 'Program cu publicul', path: '/program' },
-  { label: 'Tipizate', path: '#' },
   { label: 'Contact', path: '/contact' },
 ];
 
