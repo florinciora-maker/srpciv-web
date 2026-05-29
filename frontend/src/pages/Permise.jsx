@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Card, CardContent } from "../components/ui/card";
 import { AlertTriangle, FileText } from 'lucide-react';
 import {
@@ -11,6 +12,9 @@ import {
 } from "../components/ui/dialog";
 
 export default function Permise() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const openModalId = searchParams.get('modal');
+
   const permiseOptions = [
     {
       id: 'procura',
@@ -87,6 +91,14 @@ export default function Permise() {
     }
   ];
 
+  const handleOpenChange = (id, isOpen) => {
+    if (isOpen) {
+      setSearchParams({ modal: id }, { replace: true });
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <h1 className="text-3xl font-bold text-slate-800 border-b pb-4">Permise de conducere</h1>
@@ -99,9 +111,9 @@ export default function Permise() {
         
         <div className="grid md:grid-cols-2 gap-4">
           {permiseOptions.map((opt) => (
-            <Dialog key={opt.id}>
+            <Dialog key={opt.id} open={openModalId === opt.id} onOpenChange={(isOpen) => handleOpenChange(opt.id, isOpen)}>
               <DialogTrigger asChild>
-                <div className="bg-white border rounded-lg p-5 shadow-sm hover:border-blue-400 hover:bg-blue-50/50 transition-all cursor-pointer group text-left">
+                <div className={`border rounded-lg p-5 shadow-sm transition-all cursor-pointer group text-left ${openModalId === opt.id ? 'bg-blue-50 border-blue-400' : 'bg-white hover:border-blue-400 hover:bg-blue-50/50'}`}>
                   <h4 className="font-semibold text-blue-700 mb-2 group-hover:text-blue-800 text-lg">{opt.title}</h4>
                   <p className="text-sm text-slate-500">{opt.desc}</p>
                 </div>

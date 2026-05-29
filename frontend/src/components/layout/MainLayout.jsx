@@ -25,12 +25,12 @@ const SidebarMenus = {
     { label: 'Contact', path: '#' },
   ],
   '/permise': [
-    { label: 'Eliberare document prin procură', path: '/permise' },
-    { label: 'Examen primul permis', path: '/permise' },
-    { label: 'Preschimbare model vechi', path: '/permise' },
-    { label: 'Preschimbare model nou', path: '/permise' },
-    { label: 'Actualizare document model U.E.', path: '/permise' },
-    { label: 'Preschimbare permis străin', path: '/permise' },
+    { label: 'Eliberare document prin procură', path: '/permise?modal=procura' },
+    { label: 'Examen primul permis', path: '/permise?modal=examen_primul' },
+    { label: 'Preschimbare model vechi', path: '/permise?modal=vechi' },
+    { label: 'Preschimbare model nou', path: '/permise?modal=nou' },
+    { label: 'Actualizare document model U.E.', path: '/permise?modal=ue' },
+    { label: 'Preschimbare permis străin', path: '/permise?modal=strain' },
   ],
   '/examinari': [
     { label: 'Examinare pe calculator on-line', path: '/examinari' },
@@ -126,16 +126,21 @@ const MainLayout = () => {
               <h3 className="font-semibold text-slate-800">Meniu Navigare</h3>
             </div>
             <nav className="flex flex-col p-2">
-              {currentSidebarMenu.map((item, index) => (
-                <Link
-                  key={index}
-                  to={item.path}
-                  className="flex items-center justify-between px-4 py-3 text-sm text-slate-600 rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors group"
-                >
-                  <span>{item.label}</span>
-                  <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </Link>
-              ))}
+              {currentSidebarMenu.map((item, index) => {
+                const isActive = location.pathname + location.search === item.path;
+                return (
+                  <Link
+                    key={index}
+                    to={item.path}
+                    className={`flex items-center justify-between px-4 py-3 text-sm rounded-lg transition-colors group ${
+                      isActive ? 'bg-blue-50 text-blue-700 font-medium' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <ChevronRight className={`w-4 h-4 transition-opacity ${isActive ? 'opacity-100 text-blue-600' : 'opacity-0 group-hover:opacity-100'}`} />
+                  </Link>
+                );
+              })}
             </nav>
           </div>
         </aside>
