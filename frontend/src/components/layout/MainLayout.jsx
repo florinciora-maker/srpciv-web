@@ -33,24 +33,24 @@ const SidebarMenus = {
     { label: 'Preschimbare permis străin', path: '/permise?modal=strain' },
   ],
   '/examinari': [
-    { label: 'Examinare pe calculator on-line', path: '/examinari' },
-    { label: 'Acte necesare', path: '/examinari' },
-    { label: 'Săli de examinare', path: '/examinari' },
+    { label: 'Examinare pe calculator on-line', path: '/examinari?modal=online' },
+    { label: 'Acte necesare', path: '/examinari?modal=acte' },
+    { label: 'Săli de examinare', path: '/examinari?modal=sali' },
   ],
   '/inmatriculari': [
-    { label: 'Înmatriculări permanente', path: '/inmatriculari' },
-    { label: 'Transcrierea de proprietate', path: '/inmatriculari' },
-    { label: 'Înmatriculări temporare', path: '/inmatriculari' },
-    { label: 'Înmatriculări provizorii', path: '/inmatriculari' },
-    { label: 'Înmatriculări pentru probe', path: '/inmatriculari' },
-    { label: 'Radieri autovehicule', path: '/inmatriculari' },
-    { label: 'Preschimbări C.I.', path: '/inmatriculari' },
+    { label: 'Înmatriculări permanente', path: '/inmatriculari?modal=permanente' },
+    { label: 'Transcrierea de proprietate', path: '/inmatriculari?modal=transcriere' },
+    { label: 'Înmatriculări temporare', path: '/inmatriculari?modal=temporare' },
+    { label: 'Înmatriculări provizorii', path: '/inmatriculari?modal=provizorii' },
+    { label: 'Înmatriculări pentru probe', path: '/inmatriculari?modal=probe' },
+    { label: 'Radieri autovehicule', path: '/inmatriculari?modal=radieri' },
+    { label: 'Preschimbări C.I.', path: '/inmatriculari?modal=preschimbari' },
   ],
   '/rezervari': [
-    { label: 'Comandă plăcuțe numere', path: '/rezervari' },
-    { label: 'Programare la proba practică', path: '/rezervari' },
-    { label: 'Înmatriculare/Transcriere', path: '/rezervari' },
-    { label: 'Preschimbare permis', path: '/rezervari' },
+    { label: 'Comandă plăcuțe numere', path: '/rezervari?service=Comandă plăcuțe numere' },
+    { label: 'Programare la proba practică', path: '/rezervari?service=Programare la proba practică' },
+    { label: 'Înmatriculare / Transcriere', path: '/rezervari?service=Înmatriculare / Transcriere auto' },
+    { label: 'Preschimbare permis', path: '/rezervari?service=Preschimbare permis conducere' },
   ]
 };
 
@@ -63,7 +63,6 @@ const MainLayout = () => {
     <div className="min-h-screen flex flex-col bg-slate-50">
       {/* Header */}
       <header className="bg-[#002B5C] text-white shadow-lg relative overflow-hidden">
-        {/* Flag line at the very top */}
         <div className="h-1 w-full flex">
           <div className="flex-1 bg-blue-700"></div>
           <div className="flex-1 bg-yellow-400"></div>
@@ -89,7 +88,6 @@ const MainLayout = () => {
               </div>
             </div>
             
-            {/* Background seal/emblem placeholder effect */}
             <Shield className="absolute -right-20 -bottom-20 w-96 h-96 text-white/5 pointer-events-none transform -rotate-12" />
           </div>
         </div>
@@ -127,7 +125,12 @@ const MainLayout = () => {
             </div>
             <nav className="flex flex-col p-2">
               {currentSidebarMenu.map((item, index) => {
-                const isActive = location.pathname + location.search === item.path;
+                const searchStr = location.search;
+                // Verificăm dacă path-ul din sidebar are exact aceiași parametri URL (sau măcar conține ce ne trebuie)
+                const isActive = item.path.includes('?') 
+                  ? (location.pathname + searchStr === item.path || searchStr === item.path.split('?')[1])
+                  : (location.pathname === item.path && searchStr === '');
+                
                 return (
                   <Link
                     key={index}

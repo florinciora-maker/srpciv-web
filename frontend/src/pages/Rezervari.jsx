@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/card";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
@@ -12,6 +13,9 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 export default function Rezervari() {
+  const [searchParams] = useSearchParams();
+  const queryService = searchParams.get('service');
+  
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -22,6 +26,13 @@ export default function Rezervari() {
     email: "",
     date: ""
   });
+
+  // Dacă parametrul din URL se schimbă, completăm formularul automat
+  useEffect(() => {
+    if (queryService && queryService !== formData.serviceType) {
+      setFormData(prev => ({ ...prev, serviceType: queryService }));
+    }
+  }, [queryService]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -73,7 +84,7 @@ export default function Rezervari() {
         <Button onClick={() => {
           setIsSubmitted(false);
           setFormData({
-            serviceType: "",
+            serviceType: queryService || "",
             firstName: "",
             lastName: "",
             cnp: "",
