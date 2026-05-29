@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, BackgroundTasks
+from fastapi import FastAPI, APIRouter, BackgroundTasks, Query
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
@@ -7,7 +7,7 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime
 import smtplib
@@ -19,7 +19,6 @@ import io
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
@@ -48,7 +47,6 @@ class Reservation(ReservationCreate):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
-# Funcție pentru trimiterea e-mailului de confirmare
 def send_confirmation_email(res: Reservation):
     smtp_server = os.environ.get("SMTP_SERVER")
     smtp_port = os.environ.get("SMTP_PORT", 587)
@@ -78,7 +76,6 @@ Echipa SRPCIV Gorj"""
 
     msg.attach(MIMEText(body, 'plain', 'utf-8'))
 
-    # Dacă avem date reale de SMTP, trimitem e-mailul real. Altfel, simulăm trimiterea în consolă.
     if smtp_server and smtp_user and smtp_pass:
         try:
             if int(smtp_port) == 465:
@@ -92,13 +89,6 @@ Echipa SRPCIV Gorj"""
             logger.info(f"Email sent successfully to {res.email}")
         except Exception as e:
             logger.error(f"Failed to send email to {res.email}: {e}")
-    else:
-        logger.info(f"--- MOCK EMAIL ---")
-        logger.info(f"To: {res.email}")
-        logger.info(f"Subject: {msg['Subject']}")
-        logger.info(f"Body:\n{body}")
-        logger.info(f"------------------")
-
 
 @api_router.get("/")
 async def root():
@@ -110,26 +100,40 @@ async def create_reservation(res: ReservationCreate, background_tasks: Backgroun
     res_obj = Reservation(**res_dict)
     _ = await db.reservations.insert_one(res_obj.dict())
     
-    # Adăugăm task-ul de trimitere e-mail în fundal pentru a nu bloca răspunsul către utilizator
     background_tasks.add_task(send_confirmation_email, res_obj)
-    
     return res_obj
 
 @api_router.get("/rezervari", response_model=List[Reservation])
-async def get_reservations():
-    reservations = await db.reservations.find().sort("created_at", -1).to_list(1000)
+async def get_reservations(
+    date: Optional[str] = Query(None, description="Filtrare dupa data programarii (YYYY-MM-DD)"),
+    service: Optional[str] = Query(None, description="Filtrare dupa tipul serviciului")
+):
+    query = {}
+    if date:
+        query["date"] = date
+    if service and service != "Toate serviciile":
+        query["serviceType"] = service
+        
+    reservations = await db.reservations.find(query).sort("time", 1).to_list(1000)
     return [Reservation(**r) for r in reservations]
 
 @api_router.get("/admin/rezervari/export")
-async def export_reservations_csv():
-    reservations = await db.reservations.find().sort("created_at", -1).to_list(10000)
+async def export_reservations_csv(
+    date: Optional[str] = Query(None, description="Filtrare dupa data programarii (YYYY-MM-DD)"),
+    service: Optional[str] = Query(None, description="Filtrare dupa tipul serviciului")
+):
+    query = {}
+    if date:
+        query["date"] = date
+    if service and service != "Toate serviciile":
+        query["serviceType"] = service
+        
+    reservations = await db.reservations.find(query).sort("time", 1).to_list(10000)
     output = io.StringIO()
     writer = csv.writer(output)
     
-    # Header-ul fișierului CSV
     writer.writerow(["ID Rezervare", "Tip Serviciu", "Nume", "Prenume", "CNP", "E-mail", "Data Programarii", "Ora", "Data Crearii Rezervarii"])
     
-    # Rândurile cu date
     for r in reservations:
         writer.writerow([
             r.get("id", ""),
@@ -144,10 +148,20 @@ async def export_reservations_csv():
         ])
         
     output.seek(0)
+    
+    # Numele fisierului va reflecta filtrele
+    filename_parts = ["raport_programari"]
+    if date:
+        filename_parts.append(date)
+    if service and service != "Toate serviciile":
+        filename_parts.append("filtrat")
+        
+    filename = "_".join(filename_parts) + ".csv"
+    
     return StreamingResponse(
         output, 
         media_type="text/csv", 
-        headers={"Content-Disposition": "attachment; filename=raport_programari_srpciv.csv"}
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
     )
 
 app.include_router(api_router)

@@ -3,23 +3,37 @@ import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { Input } from "../components/ui/input";
 import { Button } from "../components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table";
-import { Download, ShieldCheck, Lock, Search } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { Download, ShieldCheck, Lock, Search, FilterX } from 'lucide-react';
 import axios from 'axios';
 import { format } from 'date-fns';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+const serviceOptions = [
+  "Toate serviciile",
+  "Comandă plăcuțe numere",
+  "Programare la proba practică",
+  "Înmatriculare / Transcriere auto",
+  "Preschimbare permis conducere"
+];
+
 export default function Admin() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  
   const [reservations, setReservations] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
+  
+  // Filtre pentru baza de date și export
+  const [filterDate, setFilterDate] = useState('');
+  const [filterService, setFilterService] = useState('Toate serviciile');
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = (e) => {
     e.preventDefault();
-    // Autentificare simplificată pentru MVP (pentru un sistem real se va folosi JWT/OAuth)
     if (email === 'administrator@srpcivgorj.ro' && password === 'admin') {
       setIsAuthenticated(true);
       fetchReservations();
@@ -29,22 +43,46 @@ export default function Admin() {
   };
 
   const fetchReservations = async () => {
+    setIsLoading(true);
     try {
-      const response = await axios.get(`${API}/rezervari`);
+      let url = `${API}/rezervari?`;
+      if (filterDate) url += `date=${filterDate}&`;
+      if (filterService !== 'Toate serviciile') url += `service=${encodeURIComponent(filterService)}`;
+      
+      const response = await axios.get(url);
       setReservations(response.data);
     } catch (error) {
       console.error("Eroare la preluarea rezervărilor:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
+  // Re-fetch la schimbarea filtrelor
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchReservations();
+    }
+  }, [filterDate, filterService]);
+
   const handleDownloadCSV = () => {
-    // Apelăm endpoint-ul de export creat pe backend
-    window.open(`${API}/admin/rezervari/export`, '_blank');
+    let url = `${API}/admin/rezervari/export?`;
+    if (filterDate) url += `date=${filterDate}&`;
+    if (filterService !== 'Toate serviciile') url += `service=${encodeURIComponent(filterService)}`;
+    
+    window.open(url, '_blank');
   };
 
+  const resetFilters = () => {
+    setFilterDate('');
+    setFilterService('Toate serviciile');
+    setSearchTerm('');
+  };
+
+  // Căutarea locală din panou
   const filteredReservations = reservations.filter(r => 
-    r.serviceType.toLowerCase().includes(searchTerm.toLowerCase()) ||
     r.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    r.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     r.cnp.includes(searchTerm)
   );
 
@@ -99,18 +137,52 @@ export default function Admin() {
         </div>
         <Button onClick={handleDownloadCSV} className="bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-2">
           <Download className="w-4 h-4" />
-          Descarcă Raport Programări (CSV)
+          Descarcă Raportul Filtrează (CSV)
         </Button>
       </div>
 
+      {/* ZONA DE FILTRARE */}
+      <Card className="bg-slate-50 border-slate-200">
+        <CardContent className="p-4 grid md:grid-cols-4 gap-4 items-end">
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-slate-600 uppercase">Filtrează după Dată programare</label>
+            <Input 
+              type="date" 
+              value={filterDate}
+              onChange={(e) => setFilterDate(e.target.value)}
+              className="bg-white"
+            />
+          </div>
+          <div className="space-y-1 md:col-span-2">
+            <label className="text-xs font-semibold text-slate-600 uppercase">Filtrează după Tipul Serviciului</label>
+            <Select value={filterService} onValueChange={setFilterService}>
+              <SelectTrigger className="bg-white">
+                <SelectValue placeholder="Toate serviciile" />
+              </SelectTrigger>
+              <SelectContent>
+                {serviceOptions.map(opt => (
+                  <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center">
+            <Button onClick={resetFilters} variant="outline" className="w-full flex items-center gap-2 text-slate-600">
+              <FilterX className="w-4 h-4" />
+              Resetează filtrele
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
       <Card className="shadow-sm border-slate-200">
         <CardHeader className="bg-slate-50 border-b border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4">
-          <CardTitle className="text-lg text-slate-800">Situație Programări On-line</CardTitle>
+          <CardTitle className="text-lg text-slate-800">Rezultate programări ({filteredReservations.length})</CardTitle>
           <div className="relative w-full md:w-72">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
             <Input 
-              placeholder="Caută după nume, serviciu sau CNP..." 
-              className="pl-9"
+              placeholder="Caută în rezultate (nume/cnp)..." 
+              className="pl-9 bg-white"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -118,41 +190,47 @@ export default function Admin() {
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <Table>
-              <TableHeader className="bg-slate-100">
-                <TableRow>
-                  <TableHead className="font-bold text-slate-700">Data / Ora</TableHead>
-                  <TableHead className="font-bold text-slate-700">Tip Serviciu</TableHead>
-                  <TableHead className="font-bold text-slate-700">Nume Solicitant</TableHead>
-                  <TableHead className="font-bold text-slate-700">CNP</TableHead>
-                  <TableHead className="font-bold text-slate-700">E-mail</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredReservations.length === 0 ? (
+            {isLoading ? (
+              <div className="flex justify-center items-center py-12 text-blue-600">
+                <Loader2 className="w-8 h-8 animate-spin" />
+              </div>
+            ) : (
+              <Table>
+                <TableHeader className="bg-slate-100">
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center py-8 text-slate-500">
-                      Nu au fost găsite programări.
-                    </TableCell>
+                    <TableHead className="font-bold text-slate-700">Data / Ora</TableHead>
+                    <TableHead className="font-bold text-slate-700">Tip Serviciu</TableHead>
+                    <TableHead className="font-bold text-slate-700">Nume Solicitant</TableHead>
+                    <TableHead className="font-bold text-slate-700">CNP</TableHead>
+                    <TableHead className="font-bold text-slate-700">E-mail</TableHead>
                   </TableRow>
-                ) : (
-                  filteredReservations.map((res) => (
-                    <TableRow key={res.id} className="hover:bg-blue-50/50 transition-colors">
-                      <TableCell className="font-medium text-blue-700">
-                        {res.date} <br/>
-                        <span className="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">{res.time}</span>
+                </TableHeader>
+                <TableBody>
+                  {filteredReservations.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center py-8 text-slate-500">
+                        Nu au fost găsite programări pentru filtrele selectate.
                       </TableCell>
-                      <TableCell className="text-slate-700 font-medium">{res.serviceType}</TableCell>
-                      <TableCell>
-                        {res.lastName} {res.firstName}
-                      </TableCell>
-                      <TableCell className="text-slate-600 font-mono text-sm">{res.cnp}</TableCell>
-                      <TableCell className="text-slate-600">{res.email}</TableCell>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
+                  ) : (
+                    filteredReservations.map((res) => (
+                      <TableRow key={res.id} className="hover:bg-blue-50/50 transition-colors">
+                        <TableCell className="font-medium text-blue-700">
+                          {res.date} <br/>
+                          <span className="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">{res.time}</span>
+                        </TableCell>
+                        <TableCell className="text-slate-700 font-medium">{res.serviceType}</TableCell>
+                        <TableCell>
+                          {res.lastName} {res.firstName}
+                        </TableCell>
+                        <TableCell className="text-slate-600 font-mono text-sm">{res.cnp}</TableCell>
+                        <TableCell className="text-slate-600">{res.email}</TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            )}
           </div>
         </CardContent>
       </Card>
