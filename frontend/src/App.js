@@ -5,6 +5,8 @@ import Permise from "./pages/Permise";
 import Examinari from "./pages/Examinari";
 import Inmatriculari from "./pages/Inmatriculari";
 import Rezervari from "./pages/Rezervari";
+import Program from "./pages/Program";
+import Contact from "./pages/Contact";
 import { Toaster } from "./components/ui/sonner";
 
 function App() {
@@ -18,6 +20,8 @@ function App() {
             <Route path="examinari" element={<Examinari />} />
             <Route path="inmatriculari" element={<Inmatriculari />} />
             <Route path="rezervari" element={<Rezervari />} />
+            <Route path="program" element={<Program />} />
+            <Route path="contact" element={<Contact />} />
           </Route>
         </Routes>
       </BrowserRouter>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Shield, ChevronRight, Menu, Home as HomeIcon, FileText, Car, CalendarCheck, Phone } from 'lucide-react';
+import { Shield, ChevronRight, Menu, Home as HomeIcon, FileText, Car, CalendarCheck, Phone, Clock } from 'lucide-react';
 
 const TopNavLinks = [
   { path: '/', label: 'Acasă', icon: HomeIcon },
@@ -8,22 +8,27 @@ const TopNavLinks = [
   { path: '/examinari', label: 'Examinări', icon: FileText },
   { path: '/inmatriculari', label: 'Înmatriculări', icon: Car },
   { path: '/rezervari', label: 'Rezervări on-line', icon: CalendarCheck },
-  { path: '#', label: 'Contact', icon: Phone },
+  { path: '/program', label: 'Program cu publicul', icon: Clock },
+  { path: '/contact', label: 'Contact', icon: Phone },
+];
+
+const defaultSidebar = [
+  { label: 'Acasă', path: '/' },
+  { label: 'Permise de conducere', path: '/permise' },
+  { label: 'Examinări', path: '/examinari' },
+  { label: 'Înmatriculări', path: '/inmatriculari' },
+  { label: 'Rezervări on-line', path: '/rezervari' },
+  { label: 'Noutăți', path: '#' },
+  { label: 'Organigramă', path: '#' },
+  { label: 'Program cu publicul', path: '/program' },
+  { label: 'Tipizate', path: '#' },
+  { label: 'Contact', path: '/contact' },
 ];
 
 const SidebarMenus = {
-  '/': [
-    { label: 'Acasă', path: '/' },
-    { label: 'Permise de conducere', path: '/permise' },
-    { label: 'Examinări', path: '/examinari' },
-    { label: 'Înmatriculări', path: '/inmatriculari' },
-    { label: 'Rezervări on-line', path: '/rezervari' },
-    { label: 'Noutăți', path: '#' },
-    { label: 'Organigramă', path: '#' },
-    { label: 'Program cu publicul', path: '#' },
-    { label: 'Tipizate', path: '#' },
-    { label: 'Contact', path: '#' },
-  ],
+  '/': defaultSidebar,
+  '/program': defaultSidebar,
+  '/contact': defaultSidebar,
   '/permise': [
     { label: 'Eliberare document prin procură', path: '/permise?modal=procura' },
     { label: 'Examen primul permis', path: '/permise?modal=examen_primul' },
@@ -126,7 +131,6 @@ const MainLayout = () => {
             <nav className="flex flex-col p-2">
               {currentSidebarMenu.map((item, index) => {
                 const searchStr = location.search;
-                // Verificăm dacă path-ul din sidebar are exact aceiași parametri URL (sau măcar conține ce ne trebuie)
                 const isActive = item.path.includes('?') 
                   ? (location.pathname + searchStr === item.path || searchStr === item.path.split('?')[1])
                   : (location.pathname === item.path && searchStr === '');
