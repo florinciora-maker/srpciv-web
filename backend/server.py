@@ -130,21 +130,36 @@ async def export_reservations_csv(
         
     reservations = await db.reservations.find(query).sort("time", 1).to_list(10000)
     output = io.StringIO()
-    writer = csv.writer(output)
+    # Adaugam BOM (Byte Order Mark) pentru ca Excel sa recunoasca corect caracterele romanesti (UTF-8)
+    output.write('\ufeff')
+    
+    # Setam delimiter-ul la punct si virgula pentru Excel-ul cu setari regionale europene
+    writer = csv.writer(output, delimiter=';')
     
     writer.writerow(["ID Rezervare", "Tip Serviciu", "Nume", "Prenume", "CNP", "E-mail", "Data Programarii", "Ora", "Data Crearii Rezervarii"])
     
     for r in reservations:
+        # Preluam datele si le formatam
+        created_at_val = r.get("created_at")
+        if isinstance(created_at_val, datetime):
+            created_str = created_at_val.strftime("%Y-%m-%d %H:%M:%S")
+        else:
+            created_str = str(created_at_val) if created_at_val else ""
+            
+        # Pentru CNP adaugam un apostrof in fata (ex: '190...) ca Excel sa il trateze ca TEXT si sa nu il puna in forma stiintifica E+12
+        cnp_val = r.get("cnp", "")
+        formatted_cnp = f"'{cnp_val}" if cnp_val else ""
+        
         writer.writerow([
             r.get("id", ""),
             r.get("serviceType", ""),
             r.get("lastName", ""),
             r.get("firstName", ""),
-            r.get("cnp", ""),
+            formatted_cnp,
             r.get("email", ""),
             r.get("date", ""),
             r.get("time", ""),
-            r.get("created_at", "")
+            created_str
         ])
         
     output.seek(0)
