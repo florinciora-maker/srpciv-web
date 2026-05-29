@@ -4,11 +4,16 @@ import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Button } from "../components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
-import { CheckCircle2, Calendar as CalendarIcon } from 'lucide-react';
+import { CheckCircle2, Calendar as CalendarIcon, Loader2 } from 'lucide-react';
 import { toast } from "sonner";
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 export default function Rezervari() {
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     serviceType: "",
     firstName: "",
@@ -27,15 +32,24 @@ export default function Rezervari() {
     setFormData(prev => ({ ...prev, serviceType: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Mocking an API call
-    setTimeout(() => {
+    setIsLoading(true);
+    
+    try {
+      await axios.post(`${API}/rezervari`, formData);
       setIsSubmitted(true);
       toast.success("Programare realizată cu succes!", {
-        description: `V-ați programat pentru ${formData.date}. Verificați email-ul.`,
+        description: `V-ați programat pentru ${formData.date}. Vă așteptăm la ghișeu.`,
       });
-    }, 800);
+    } catch (error) {
+      console.error("Eroare la salvarea rezervării:", error);
+      toast.error("A apărut o eroare", {
+        description: "Nu am putut procesa programarea. Vă rugăm să încercați din nou.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (isSubmitted) {
@@ -46,7 +60,7 @@ export default function Rezervari() {
         </div>
         <h2 className="text-2xl font-bold text-slate-800 text-center">Programare Confirmată</h2>
         <p className="text-slate-600 text-center max-w-md">
-          Vă mulțumim, {formData.firstName}! Programarea dvs. pentru <span className="font-semibold text-slate-800">{formData.serviceType}</span> în data de <span className="font-semibold text-slate-800">{formData.date}</span> a fost înregistrată cu succes.
+          Vă mulțumim, {formData.firstName}! Programarea dvs. pentru <span className="font-semibold text-slate-800">{formData.serviceType}</span> în data de <span className="font-semibold text-slate-800">{formData.date}</span> a fost înregistrată cu succes în baza noastră de date.
         </p>
         <div className="bg-slate-50 p-6 rounded-lg border border-slate-200 w-full max-w-md mt-6">
           <p className="text-sm text-slate-500 mb-2">Detalii rezervare:</p>
@@ -56,7 +70,17 @@ export default function Rezervari() {
             <li><strong>Email:</strong> {formData.email}</li>
           </ul>
         </div>
-        <Button onClick={() => setIsSubmitted(false)} variant="outline" className="mt-8">
+        <Button onClick={() => {
+          setIsSubmitted(false);
+          setFormData({
+            serviceType: "",
+            firstName: "",
+            lastName: "",
+            cnp: "",
+            email: "",
+            date: ""
+          });
+        }} variant="outline" className="mt-8">
           Efectuează o nouă programare
         </Button>
       </div>
@@ -82,7 +106,7 @@ export default function Rezervari() {
             
             <div className="space-y-2">
               <Label htmlFor="serviceType" className="text-slate-700">Tipul serviciului solicitat *</Label>
-              <Select onValueChange={handleSelectChange} required>
+              <Select onValueChange={handleSelectChange} required value={formData.serviceType}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Selectați serviciul" />
                 </SelectTrigger>
@@ -165,8 +189,15 @@ export default function Rezervari() {
             </div>
 
             <div className="pt-4 border-t border-slate-100 flex justify-end">
-              <Button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white min-w-[200px] h-11 text-base">
-                Finalizează Programarea
+              <Button type="submit" disabled={isLoading} className="bg-blue-600 hover:bg-blue-700 text-white min-w-[200px] h-11 text-base">
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Se procesează...
+                  </>
+                ) : (
+                  "Finalizează Programarea"
+                )}
               </Button>
             </div>
           </form>
