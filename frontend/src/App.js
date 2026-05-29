@@ -7,6 +7,7 @@ import Inmatriculari from "./pages/Inmatriculari";
 import Rezervari from "./pages/Rezervari";
 import Program from "./pages/Program";
 import Contact from "./pages/Contact";
+import Admin from "./pages/Admin";
 import { Toaster } from "./components/ui/sonner";
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
             <Route path="rezervari" element={<Rezervari />} />
             <Route path="program" element={<Program />} />
             <Route path="contact" element={<Contact />} />
+            <Route path="admin" element={<Admin />} />
           </Route>
         </Routes>
       </BrowserRouter>
