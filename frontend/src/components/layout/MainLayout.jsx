@@ -1,0 +1,167 @@
+import React from 'react';
+import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Shield, ChevronRight, Menu, Home as HomeIcon, FileText, Car, CalendarCheck, Phone } from 'lucide-react';
+
+const TopNavLinks = [
+  { path: '/', label: 'Acasă', icon: HomeIcon },
+  { path: '/permise', label: 'Permise de conducere', icon: FileText },
+  { path: '/examinari', label: 'Examinări', icon: FileText },
+  { path: '/inmatriculari', label: 'Înmatriculări', icon: Car },
+  { path: '/rezervari', label: 'Rezervări on-line', icon: CalendarCheck },
+  { path: '#', label: 'Contact', icon: Phone },
+];
+
+const SidebarMenus = {
+  '/': [
+    { label: 'Acasă', path: '/' },
+    { label: 'Permise de conducere', path: '/permise' },
+    { label: 'Examinări', path: '/examinari' },
+    { label: 'Înmatriculări', path: '/inmatriculari' },
+    { label: 'Rezervări on-line', path: '/rezervari' },
+    { label: 'Noutăți', path: '#' },
+    { label: 'Organigramă', path: '#' },
+    { label: 'Program cu publicul', path: '#' },
+    { label: 'Tipizate', path: '#' },
+    { label: 'Contact', path: '#' },
+  ],
+  '/permise': [
+    { label: 'Eliberare document prin procură', path: '/permise' },
+    { label: 'Examen primul permis', path: '/permise' },
+    { label: 'Preschimbare model vechi', path: '/permise' },
+    { label: 'Preschimbare model nou', path: '/permise' },
+    { label: 'Actualizare document model U.E.', path: '/permise' },
+    { label: 'Preschimbare permis străin', path: '/permise' },
+  ],
+  '/examinari': [
+    { label: 'Examinare pe calculator on-line', path: '/examinari' },
+    { label: 'Acte necesare', path: '/examinari' },
+    { label: 'Săli de examinare', path: '/examinari' },
+  ],
+  '/inmatriculari': [
+    { label: 'Înmatriculări permanente', path: '/inmatriculari' },
+    { label: 'Transcrierea de proprietate', path: '/inmatriculari' },
+    { label: 'Înmatriculări temporare', path: '/inmatriculari' },
+    { label: 'Înmatriculări provizorii', path: '/inmatriculari' },
+    { label: 'Înmatriculări pentru probe', path: '/inmatriculari' },
+    { label: 'Radieri autovehicule', path: '/inmatriculari' },
+    { label: 'Preschimbări C.I.', path: '/inmatriculari' },
+  ],
+  '/rezervari': [
+    { label: 'Comandă plăcuțe numere', path: '/rezervari' },
+    { label: 'Programare la proba practică', path: '/rezervari' },
+    { label: 'Înmatriculare/Transcriere', path: '/rezervari' },
+    { label: 'Preschimbare permis', path: '/rezervari' },
+  ]
+};
+
+const MainLayout = () => {
+  const location = useLocation();
+  const currentPath = location.pathname;
+  const currentSidebarMenu = SidebarMenus[currentPath] || SidebarMenus['/'];
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50">
+      {/* Header */}
+      <header className="bg-[#002B5C] text-white shadow-lg relative overflow-hidden">
+        {/* Flag line at the very top */}
+        <div className="h-1 w-full flex">
+          <div className="flex-1 bg-blue-700"></div>
+          <div className="flex-1 bg-yellow-400"></div>
+          <div className="flex-1 bg-red-600"></div>
+        </div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-6">
+            <div className="flex items-center gap-4 z-10">
+              <div className="p-3 bg-white/10 rounded-xl backdrop-blur-sm border border-white/20 shadow-inner">
+                <Shield className="w-12 h-12 text-yellow-400" />
+              </div>
+              <div>
+                <h2 className="text-yellow-400 font-semibold tracking-wider text-sm uppercase mb-1">
+                  Ministerul Administrației și Internelor <span className="text-white mx-2">|</span> Instituția Prefectului Județul Gorj
+                </h2>
+                <h1 className="text-2xl md:text-3xl font-bold leading-tight">
+                  Serviciul Public Comunitar <br className="hidden md:block"/>
+                  <span className="text-lg md:text-xl font-medium text-blue-200">
+                    Regim Permise de Conducere și Înmatriculare a Vehiculelor
+                  </span>
+                </h1>
+              </div>
+            </div>
+            
+            {/* Background seal/emblem placeholder effect */}
+            <Shield className="absolute -right-20 -bottom-20 w-96 h-96 text-white/5 pointer-events-none transform -rotate-12" />
+          </div>
+        </div>
+
+        {/* Top Navigation */}
+        <div className="bg-[#001B3A] border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 hidden md:block">
+            <nav className="flex space-x-1">
+              {TopNavLinks.map((link) => (
+                <Link
+                  key={link.path + link.label}
+                  to={link.path}
+                  className={`flex items-center gap-2 px-4 py-4 text-sm font-medium transition-colors hover:bg-white/10 ${
+                    currentPath === link.path ? 'bg-blue-600 text-white' : 'text-slate-300'
+                  }`}
+                >
+                  <link.icon className="w-4 h-4" />
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex flex-col md:flex-row gap-8">
+        
+        {/* Sidebar */}
+        <aside className="w-full md:w-72 flex-shrink-0">
+          <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden sticky top-8">
+            <div className="bg-slate-100 p-4 border-b border-slate-200 flex items-center gap-2">
+              <Menu className="w-5 h-5 text-slate-500" />
+              <h3 className="font-semibold text-slate-800">Meniu Navigare</h3>
+            </div>
+            <nav className="flex flex-col p-2">
+              {currentSidebarMenu.map((item, index) => (
+                <Link
+                  key={index}
+                  to={item.path}
+                  className="flex items-center justify-between px-4 py-3 text-sm text-slate-600 rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-colors group"
+                >
+                  <span>{item.label}</span>
+                  <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </aside>
+
+        {/* Content Route */}
+        <main className="flex-1 min-w-0 bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8">
+          <Outlet />
+        </main>
+      </div>
+
+      {/* Footer */}
+      <footer className="bg-slate-900 text-slate-400 py-8 text-sm mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+          <Shield className="w-8 h-8 text-slate-600 mb-4" />
+          <p className="mb-2">© {new Date().getFullYear()} Instituția Prefectului - Județul Gorj. Toate drepturile rezervate.</p>
+          <div className="flex space-x-4">
+            <Link to="#" className="hover:text-white transition-colors">Politica de confidențialitate</Link>
+            <span>|</span>
+            <Link to="#" className="hover:text-white transition-colors">Termeni și condiții</Link>
+            <span>|</span>
+            <Link to="#" className="hover:text-white transition-colors">Hartă site</Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default MainLayout;
