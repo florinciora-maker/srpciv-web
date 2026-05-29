@@ -15,6 +15,7 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import csv
 import io
+import pandas as pd
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -129,53 +130,66 @@ async def export_reservations_csv(
         query["serviceType"] = service
         
     reservations = await db.reservations.find(query).sort("time", 1).to_list(10000)
-    output = io.StringIO()
-    # Adaugam BOM (Byte Order Mark) pentru ca Excel sa recunoasca corect caracterele romanesti (UTF-8)
-    output.write('\ufeff')
     
-    # Setam delimiter-ul la punct si virgula pentru Excel-ul cu setari regionale europene
-    writer = csv.writer(output, delimiter=';')
-    
-    writer.writerow(["ID Rezervare", "Tip Serviciu", "Nume", "Prenume", "CNP", "E-mail", "Data Programarii", "Ora", "Data Crearii Rezervarii"])
-    
+    # Pregatim datele pentru pandas DataFrame
+    data_list = []
     for r in reservations:
-        # Preluam datele si le formatam
         created_at_val = r.get("created_at")
         if isinstance(created_at_val, datetime):
             created_str = created_at_val.strftime("%Y-%m-%d %H:%M:%S")
         else:
             created_str = str(created_at_val) if created_at_val else ""
             
-        # Pentru CNP adaugam un apostrof in fata (ex: '190...) ca Excel sa il trateze ca TEXT si sa nu il puna in forma stiintifica E+12
-        cnp_val = r.get("cnp", "")
-        formatted_cnp = f"'{cnp_val}" if cnp_val else ""
+        data_list.append({
+            "ID Rezervare": r.get("id", ""),
+            "Tip Serviciu": r.get("serviceType", ""),
+            "Nume": r.get("lastName", ""),
+            "Prenume": r.get("firstName", ""),
+            "CNP": str(r.get("cnp", "")), # Fortam string pentru a mentine formatul
+            "E-mail": r.get("email", ""),
+            "Data Programarii": r.get("date", ""),
+            "Ora": r.get("time", ""),
+            "Data Crearii Rezervarii": created_str
+        })
         
-        writer.writerow([
-            r.get("id", ""),
-            r.get("serviceType", ""),
-            r.get("lastName", ""),
-            r.get("firstName", ""),
-            formatted_cnp,
-            r.get("email", ""),
-            r.get("date", ""),
-            r.get("time", ""),
-            created_str
-        ])
+    # Cream DataFrame-ul
+    df = pd.DataFrame(data_list)
+    
+    # Daca lista e goala, cream un DF gol cu coloanele corecte
+    if df.empty:
+        df = pd.DataFrame(columns=["ID Rezervare", "Tip Serviciu", "Nume", "Prenume", "CNP", "E-mail", "Data Programarii", "Ora", "Data Crearii Rezervarii"])
+    
+    output = io.BytesIO()
+    
+    # Folosim ExcelWriter (openpyxl) pentru a genera fisier .xlsx nativ
+    with pd.ExcelWriter(output, engine='openpyxl') as writer:
+        df.to_excel(writer, index=False, sheet_name='Programari')
         
+        # Ajustam latimea coloanelor automat pentru o citire usoara
+        worksheet = writer.sheets['Programari']
+        for idx, col in enumerate(df.columns):
+            series = df[col]
+            max_len = max(
+                series.astype(str).map(len).max(),
+                len(str(col))
+            ) + 2
+            # Setam o latime maxima rezonabila
+            max_len = min(max_len, 50)
+            worksheet.column_dimensions[chr(65 + idx)].width = max_len
+            
     output.seek(0)
     
-    # Numele fisierului va reflecta filtrele
     filename_parts = ["raport_programari"]
     if date:
         filename_parts.append(date)
     if service and service != "Toate serviciile":
         filename_parts.append("filtrat")
         
-    filename = "_".join(filename_parts) + ".csv"
+    filename = "_".join(filename_parts) + ".xlsx"
     
     return StreamingResponse(
         output, 
-        media_type="text/csv", 
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", 
         headers={"Content-Disposition": f"attachment; filename={filename}"}
     )
 
