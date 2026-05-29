@@ -4,7 +4,7 @@ import { Input } from "../components/ui/input";
 import { Button } from "../components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
-import { Download, ShieldCheck, Lock, Search, FilterX } from 'lucide-react';
+import { Download, ShieldCheck, Lock, Search, FilterX, Loader2 } from 'lucide-react';
 import axios from 'axios';
 import { format } from 'date-fns';
 
