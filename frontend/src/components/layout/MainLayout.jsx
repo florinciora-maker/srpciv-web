@@ -78,7 +78,7 @@ const MainLayout = () => {
               </div>
               <div>
                 <h2 className="text-yellow-400 font-semibold tracking-wider text-sm uppercase mb-1">
-                  Ministerul Administrației și Internelor <span className="text-white mx-2">|</span> Instituția Prefectului Județul Gorj
+                  Ministerul Afacerilor Interne <span className="text-white mx-2">|</span> Instituția Prefectului Județul Gorj
                 </h2>
                 <h1 className="text-2xl md:text-3xl font-bold leading-tight">
                   Serviciul Public Comunitar <br className="hidden md:block"/>
