@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Shield, ChevronRight, Menu, Home as HomeIcon, FileText, Car, CalendarCheck, Phone, Clock, BellRing } from 'lucide-react';
+import { ChevronRight, Menu, Home as HomeIcon, FileText, Car, CalendarCheck, Phone, Clock, BellRing, Shield } from 'lucide-react';
 
 const TopNavLinks = [
   { path: '/', label: 'Acasă', icon: HomeIcon },
@@ -66,62 +66,63 @@ const MainLayout = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
-      {/* Header oficial - MAI COMPACT */}
-      <header className="bg-gradient-to-r from-[#001B3A] via-[#002B5C] to-[#001B3A] text-white shadow-md relative overflow-hidden">
-        {/* Liniile tricolore sus */}
-        <div className="h-1.5 w-full flex">
-          <div className="flex-1 bg-blue-700"></div>
-          <div className="flex-1 bg-yellow-400"></div>
-          <div className="flex-1 bg-red-600"></div>
-        </div>
+      
+      {/* Header oficial - STEAG FLUTURÂND */}
+      <header className="relative text-white shadow-lg overflow-hidden">
         
-        {/* Steaua MAI in background */}
-        <div className="absolute left-10 top-1/2 -translate-y-1/2 opacity-10 pointer-events-none">
+        {/* Fundalul animat cu steagul tricolor */}
+        <div className="absolute inset-0 bg-waving-flag"></div>
+        
+        {/* Overlay întunecat pentru a asigura lizibilitatea textului alb */}
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-[1px]"></div>
+        
+        {/* Steaua MAI in background subtil */}
+        <div className="absolute left-10 top-1/2 -translate-y-1/2 opacity-15 pointer-events-none z-0">
           <svg width="120" height="120" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="currentColor"/>
           </svg>
         </div>
         
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 relative z-10">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             
             {/* Stanga: MAI */}
             <div className="text-center md:text-right flex-1">
-              <h2 className="text-sm md:text-lg font-bold tracking-wide text-white uppercase drop-shadow-md">
+              <h2 className="text-sm md:text-lg font-bold tracking-wide text-white uppercase drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">
                 Ministerul Afacerilor Interne
               </h2>
             </div>
             
-            {/* Centru: Stema Romaniei REALĂ (Format SVG) */}
+            {/* Centru: Stema Romaniei (SVG vectorial) */}
             <div className="shrink-0 flex flex-col items-center">
               <img 
                 src="https://customer-assets.emergentagent.com/job_civgor-proto/artifacts/p0zo33qf_Coat_of_arms_of_Romania.svg" 
                 alt="Stema României" 
-                className="h-20 w-auto drop-shadow-lg"
+                className="h-24 w-auto drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] filter brightness-110"
               />
             </div>
 
             {/* Dreapta: Institutia Prefectului */}
             <div className="text-center md:text-left flex-1">
-              <h2 className="text-sm md:text-lg font-bold tracking-wide text-white uppercase drop-shadow-md">
+              <h2 className="text-sm md:text-lg font-bold tracking-wide text-white uppercase drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">
                 Instituția Prefectului - Județul Gorj
               </h2>
             </div>
             
           </div>
 
-          <div className="mt-2 text-center border-t border-white/20 pt-2">
-            <h1 className="text-lg md:text-xl font-extrabold text-blue-100 uppercase tracking-wider">
+          <div className="mt-3 text-center border-t border-white/30 pt-3">
+            <h1 className="text-lg md:text-xl font-extrabold text-white uppercase tracking-wider drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
               Serviciul Public Comunitar
             </h1>
-            <h3 className="text-xs md:text-sm text-yellow-400 font-medium uppercase tracking-widest">
+            <h3 className="text-xs md:text-sm text-yellow-300 font-bold uppercase tracking-widest drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] mt-0.5">
               Regim Permise de Conducere și Înmatriculare a Vehiculelor
             </h3>
           </div>
         </div>
 
-        {/* Meniul principal de navigare - FARA SCROLL LATERAL, FLUID */}
-        <div className="bg-[#000d1e] border-b border-blue-900/50">
+        {/* Meniul principal de navigare */}
+        <div className="bg-[#000d1e]/90 backdrop-blur-md border-b border-blue-900/50 relative z-10">
           <div className="max-w-7xl mx-auto px-2 lg:px-4">
             <nav className="flex flex-wrap justify-center w-full">
               {TopNavLinks.map((link) => {
@@ -132,7 +133,7 @@ const MainLayout = () => {
                     to={link.path}
                     className={`flex items-center gap-1.5 px-3 py-3 text-xs md:text-sm font-semibold transition-all uppercase tracking-wider text-center ${
                       isActive 
-                      ? 'bg-blue-600 text-white shadow-[inset_0_-3px_0_0_rgba(250,204,21,1)]' 
+                      ? 'bg-blue-600/80 text-white shadow-[inset_0_-3px_0_0_rgba(250,204,21,1)]' 
                       : 'text-slate-300 hover:bg-white/10 hover:text-white'
                     }`}
                   >

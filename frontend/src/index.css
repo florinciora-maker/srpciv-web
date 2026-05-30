@@ -13,7 +13,6 @@ body {
 
 @layer base {
   :root {
-    /* MAI / Institutional Theme */
     --background: 210 40% 98%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
@@ -21,17 +20,14 @@ body {
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
     
-    /* Deep Blue Official */
     --primary: 215 100% 20%;
     --primary-foreground: 210 40% 98%;
     
-    /* Institutional Secondary / Muted */
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
     
-    /* Flag Yellow/Gold Accent */
     --accent: 45 100% 50%;
     --accent-foreground: 222.2 47.4% 11.2%;
     
@@ -51,4 +47,29 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Animație pentru Steagul Fluturând */
+@keyframes wave-flag {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.bg-waving-flag {
+  /* Culorile oficiale ale drapelului: Albastru Cobalt, Galben Crom, Roșu Vermion */
+  background: linear-gradient(
+    110deg, 
+    #001a4d 0%,     /* Albastru inchis (umbrit) */
+    #002B7F 20%,    /* Albastru oficial */
+    #001a4d 35%,    /* Albastru inchis (umbrit) */
+    #e6b800 45%,    /* Galben usor umbrit */
+    #FCD116 50%,    /* Galben oficial */
+    #e6b800 55%,    /* Galben usor umbrit */
+    #b30f21 65%,    /* Rosu umbrit */
+    #CE1126 80%,    /* Rosu oficial */
+    #b30f21 100%    /* Rosu umbrit */
+  );
+  background-size: 300% 300%;
+  animation: wave-flag 12s ease-in-out infinite;
 }
