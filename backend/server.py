@@ -27,14 +27,6 @@ db = client[os.environ['DB_NAME']]
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
-class StatusCheck(BaseModel):
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
 class ReservationCreate(BaseModel):
     serviceType: str
     lastName: str
@@ -45,6 +37,16 @@ class ReservationCreate(BaseModel):
     time: str
 
 class Reservation(ReservationCreate):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class NewsCreate(BaseModel):
+    title: str
+    date: str
+    summary: str
+    content: str
+
+class NewsItem(NewsCreate):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
@@ -100,28 +102,42 @@ async def create_reservation(res: ReservationCreate, background_tasks: Backgroun
     res_dict = res.dict()
     res_obj = Reservation(**res_dict)
     _ = await db.reservations.insert_one(res_obj.dict())
-    
     background_tasks.add_task(send_confirmation_email, res_obj)
     return res_obj
 
 @api_router.get("/rezervari", response_model=List[Reservation])
 async def get_reservations(
-    date: Optional[str] = Query(None, description="Filtrare dupa data programarii (YYYY-MM-DD)"),
-    service: Optional[str] = Query(None, description="Filtrare dupa tipul serviciului")
+    date: Optional[str] = Query(None, description="Filtrare dupa data"),
+    service: Optional[str] = Query(None, description="Filtrare dupa serviciu")
 ):
     query = {}
     if date:
         query["date"] = date
     if service and service != "Toate serviciile":
         query["serviceType"] = service
-        
     reservations = await db.reservations.find(query).sort("time", 1).to_list(1000)
     return [Reservation(**r) for r in reservations]
 
+@api_router.get("/noutati", response_model=List[NewsItem])
+async def get_news():
+    news = await db.news.find().sort("date", -1).to_list(1000)
+    return [NewsItem(**n) for n in news]
+
+@api_router.post("/noutati", response_model=NewsItem)
+async def create_news(news_data: NewsCreate):
+    news_obj = NewsItem(**news_data.dict())
+    await db.news.insert_one(news_obj.dict())
+    return news_obj
+
+@api_router.delete("/noutati/{news_id}")
+async def delete_news(news_id: str):
+    await db.news.delete_one({"id": news_id})
+    return {"status": "deleted"}
+
 @api_router.get("/admin/rezervari/export")
-async def export_reservations_csv(
-    date: Optional[str] = Query(None, description="Filtrare dupa data programarii (YYYY-MM-DD)"),
-    service: Optional[str] = Query(None, description="Filtrare dupa tipul serviciului")
+async def export_reservations_excel(
+    date: Optional[str] = Query(None),
+    service: Optional[str] = Query(None)
 ):
     query = {}
     if date:
@@ -130,63 +146,37 @@ async def export_reservations_csv(
         query["serviceType"] = service
         
     reservations = await db.reservations.find(query).sort("time", 1).to_list(10000)
-    
-    # Pregatim datele pentru pandas DataFrame
     data_list = []
     for r in reservations:
         created_at_val = r.get("created_at")
-        if isinstance(created_at_val, datetime):
-            created_str = created_at_val.strftime("%Y-%m-%d %H:%M:%S")
-        else:
-            created_str = str(created_at_val) if created_at_val else ""
-            
+        created_str = created_at_val.strftime("%Y-%m-%d %H:%M:%S") if isinstance(created_at_val, datetime) else str(created_at_val or "")
         data_list.append({
             "ID Rezervare": r.get("id", ""),
             "Tip Serviciu": r.get("serviceType", ""),
             "Nume": r.get("lastName", ""),
             "Prenume": r.get("firstName", ""),
-            "CNP": str(r.get("cnp", "")), # Fortam string pentru a mentine formatul
+            "CNP": str(r.get("cnp", "")),
             "E-mail": r.get("email", ""),
             "Data Programarii": r.get("date", ""),
             "Ora": r.get("time", ""),
             "Data Crearii Rezervarii": created_str
         })
         
-    # Cream DataFrame-ul
     df = pd.DataFrame(data_list)
-    
-    # Daca lista e goala, cream un DF gol cu coloanele corecte
     if df.empty:
         df = pd.DataFrame(columns=["ID Rezervare", "Tip Serviciu", "Nume", "Prenume", "CNP", "E-mail", "Data Programarii", "Ora", "Data Crearii Rezervarii"])
     
     output = io.BytesIO()
-    
-    # Folosim ExcelWriter (openpyxl) pentru a genera fisier .xlsx nativ
     with pd.ExcelWriter(output, engine='openpyxl') as writer:
         df.to_excel(writer, index=False, sheet_name='Programari')
-        
-        # Ajustam latimea coloanelor automat pentru o citire usoara
         worksheet = writer.sheets['Programari']
         for idx, col in enumerate(df.columns):
             series = df[col]
-            max_len = max(
-                series.astype(str).map(len).max(),
-                len(str(col))
-            ) + 2
-            # Setam o latime maxima rezonabila
-            max_len = min(max_len, 50)
-            worksheet.column_dimensions[chr(65 + idx)].width = max_len
+            max_len = max(series.astype(str).map(len).max(), len(str(col))) + 2
+            worksheet.column_dimensions[chr(65 + idx)].width = min(max_len, 50)
             
     output.seek(0)
-    
-    filename_parts = ["raport_programari"]
-    if date:
-        filename_parts.append(date)
-    if service and service != "Toate serviciile":
-        filename_parts.append("filtrat")
-        
-    filename = "_".join(filename_parts) + ".xlsx"
-    
+    filename = "raport_programari" + (f"_{date}" if date else "") + (f"_filtrat" if service and service != "Toate serviciile" else "") + ".xlsx"
     return StreamingResponse(
         output, 
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", 
@@ -194,17 +184,41 @@ async def export_reservations_csv(
     )
 
 app.include_router(api_router)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
+app.add_middleware(CORSMiddleware, allow_credentials=True, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
+
+@app.on_event("startup")
+async def seed_news():
+    count = await db.news.count_documents({})
+    if count == 0:
+        initial_news = [
+            NewsItem(
+                title="Reprogramare candidați la proba practică",
+                date="2020-05-28",
+                summary="Reprogramare candidați la proba practică în vederea obținerii permisului de conducere.",
+                content="Având în vedere deciziile luate la nivel național privind prevenirea răspândirii COVID-19, toți candidații programați la proba practică în perioada suspendării activității vor fi reprogramați automat. Vă rugăm să consultați listele afișate la sediul nostru sau pe pagina web a instituției pentru a afla noua dată alocată."
+            ),
+            NewsItem(
+                title="Protocol de cooperare privind schimbul de informații",
+                date="2018-03-06",
+                summary="Obiectul protocolului îl reprezintă cooperarea între instituții publice, prin realizarea schimbului de informații.",
+                content="Obiectul protocolului îl reprezintă cooperarea între instituții publice, prin realizarea schimbului de informații prin mijloace electronice interoperabile sau alte canale de comunicare, în scopul corectei înregistrări în evidențele fiscale locale și ale Direcției Regim Permise de Conducere și Înmatriculare a Vehiculelor a mijloacelor de transport înmatriculate sau supuse înmatriculării în România.\n\nAvând în vedere Ordinul comun al Ministerului Dezvoltării Regionale și Administrației Publice nr. 1069/28 iulie 2016, publicăm protocolul de colaborare în domeniul schimbului de informații. Consultarea se poate efectua prin intermediul aplicației web 'Dispecer 3'."
+            ),
+            NewsItem(
+                title="Programare on line pe toate liniile de muncă",
+                date="2017-08-16",
+                summary="Începând cu data de 16.08.2017, Serviciul instituie sistemul de programare on line pe toate liniile de muncă.",
+                content="Serviciul Public Comunitar Regim Permise de Conducere și Înmatriculare a Vehiculelor Gorj instituie sistemul de programare on line pe toate liniile de muncă, după cum urmează:\n- înmatriculări definitive;\n- înmatriculări provizorii;\n- preschimbarea permisului de conducere românesc sau străin cu similar românesc;\n- examinarea la proba teoretică în vederea obținerii permisului de conducere.\n\nRezervările se pot efectua zilnic, la adresa de internet aferentă serviciului."
+            ),
+            NewsItem(
+                title="Modalități de plată multiple",
+                date="2016-01-20",
+                summary="Plata tarifelor se poate face prin internet banking, virament, mandat poștal, automate selfpay, ghiseul.ro sau numerar.",
+                content="Plata tarifelor aferente confecționării și valorificării plăcilor cu numere de înmatriculare, atribuirii unui număr preferențial, păstrării combinației, contravaloarea certificatelor de înmatriculare, autorizațiilor provizorii și a permiselor de conducere se poate face prin mai multe modalități:\n\n- Plata prin virament bancar\n- Plata prin mandat poștal (la orice Oficiu Poștal)\n- Plata în numerar la casieriile Trezoreriei Statului\n- Plata în numerar la ghișeele serviciilor publice comunitare\n- Plata prin internet banking\n- Online prin ghișeul.ro"
+            )
+        ]
+        await db.news.insert_many([n.dict() for n in initial_news])
 
 @app.on_event("shutdown")
 async def shutdown_db_client():

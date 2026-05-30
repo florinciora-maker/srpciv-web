@@ -1,6 +1,6 @@
 import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Shield, ChevronRight, Menu, Home as HomeIcon, FileText, Car, CalendarCheck, Phone, Clock } from 'lucide-react';
+import { Shield, ChevronRight, Menu, Home as HomeIcon, FileText, Car, CalendarCheck, Phone, Clock, BellRing } from 'lucide-react';
 
 const TopNavLinks = [
   { path: '/', label: 'Acasă', icon: HomeIcon },
@@ -9,6 +9,7 @@ const TopNavLinks = [
   { path: '/inmatriculari', label: 'Înmatriculări', icon: Car },
   { path: '/rezervari', label: 'Rezervări on-line', icon: CalendarCheck },
   { path: '/program', label: 'Program cu publicul', icon: Clock },
+  { path: '/noutati', label: 'Noutăți', icon: BellRing },
   { path: '/contact', label: 'Contact', icon: Phone },
 ];
 
@@ -19,6 +20,7 @@ const defaultSidebar = [
   { label: 'Înmatriculări', path: '/inmatriculari' },
   { label: 'Rezervări on-line', path: '/rezervari' },
   { label: 'Program cu publicul', path: '/program' },
+  { label: 'Noutăți', path: '/noutati' },
   { label: 'Contact', path: '/contact' },
 ];
 
@@ -26,6 +28,7 @@ const SidebarMenus = {
   '/': defaultSidebar,
   '/program': defaultSidebar,
   '/contact': defaultSidebar,
+  '/noutati': defaultSidebar,
   '/permise': [
     { label: 'Eliberare document prin procură', path: '/permise?modal=procura' },
     { label: 'Examen primul permis', path: '/permise?modal=examen_primul' },
@@ -97,7 +100,7 @@ const MainLayout = () => {
         {/* Top Navigation */}
         <div className="bg-[#001B3A] border-t border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 hidden md:block">
-            <nav className="flex space-x-1">
+            <nav className="flex flex-wrap space-x-1">
               {TopNavLinks.map((link) => (
                 <Link
                   key={link.path + link.label}
