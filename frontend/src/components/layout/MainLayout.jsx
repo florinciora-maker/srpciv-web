@@ -92,10 +92,10 @@ const MainLayout = () => {
               </h2>
             </div>
             
-            {/* Centru: Stema Romaniei REALĂ */}
+            {/* Centru: Stema Romaniei REALĂ (Format SVG) */}
             <div className="shrink-0 flex flex-col items-center">
               <img 
-                src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Coat_of_arms_of_Romania.svg/150px-Coat_of_arms_of_Romania.svg.png" 
+                src="https://customer-assets.emergentagent.com/job_civgor-proto/artifacts/p0zo33qf_Coat_of_arms_of_Romania.svg" 
                 alt="Stema României" 
                 className="h-20 w-auto drop-shadow-lg"
               />
