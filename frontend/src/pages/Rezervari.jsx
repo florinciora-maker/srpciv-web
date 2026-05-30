@@ -236,18 +236,18 @@ export default function Rezervari() {
                     
                     <div className="grid md:grid-cols-2 gap-6">
                       <div>
-                        <h4 className="font-bold text-blue-800 flex items-center gap-1.5 mb-2"><FileText className="w-4 h-4"/> Condiții și reguli esențiale</h4>
-                        <ul className="space-y-1.5 list-disc list-inside marker:text-blue-500">
-                          <li><strong>Scorul minim:</strong> 13 răspunsuri corecte din 15.</li>
-                          <li><strong>Timp alocat:</strong> 20 de minute.</li>
-                          <li><strong>Tip întrebări:</strong> Grilă, o singură variantă corectă.</li>
-                          <li><strong>Reducerea obținută:</strong> Suspendarea se reduce la 30 de zile (dacă inițial a fost de 60 sau 90).</li>
+                        <h4 className="font-bold text-blue-800 flex items-center gap-1.5 mb-2"><FileText className="w-4 h-4"/> Reguli și Baza Legală (Art. 106, OUG 195/2002)</h4>
+                        <ul className="space-y-1.5 list-disc list-inside marker:text-blue-500 text-xs sm:text-sm">
+                          <li><strong>Termenul de 20 de zile:</strong> Examenul trebuie promovat până în a 20-a zi (inclusiv) a perioadei efective de suspendare (după expirarea dovezii, dacă există).</li>
+                          <li><strong>Încercări multiple:</strong> În intervalul celor 20 de zile, testul poate fi repetat de mai multe ori.</li>
+                          <li><strong>Nerespectare:</strong> Depășirea celor 20 de zile anulează dreptul la reducerea pedepsei.</li>
+                          <li><strong>Reguli test:</strong> Minim 13 din 15. Timp: 20 min. Suspendarea se va reduce la 30 de zile.</li>
                         </ul>
                       </div>
                       
                       <div>
                         <h4 className="font-bold text-red-700 flex items-center gap-1.5 mb-2"><ShieldAlert className="w-4 h-4"/> Cine NU poate beneficia</h4>
-                        <ul className="space-y-1.5 list-disc list-inside marker:text-red-400">
+                        <ul className="space-y-1.5 list-disc list-inside marker:text-red-400 text-xs sm:text-sm">
                           <li>Ați cumulat din nou 15 puncte penalizare în ultimele 12 luni.</li>
                           <li>Accident rutier cu pagube condus sub influența alcoolului.</li>
                           <li>Viteza regulamentară depășită cu &gt;70 km/h.</li>
@@ -256,11 +256,10 @@ export default function Rezervari() {
                       </div>
                     </div>
 
-                    <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 mt-4">
-                      <h4 className="font-bold text-blue-900 mb-2">Unde și când se susține examenul:</h4>
-                      <p className="mb-2"><strong>Locație:</strong> La serviciul poliției rutiere din județul care vă are în evidență (sau cel pe raza căruia a fost săvârșită fapta). Evaluarea se va face folosind <strong>sistemul informatic actual de evaluare teoretică</strong> al serviciului nostru.</p>
-                      <p className="mb-2"><strong>Programare:</strong> Testul se poate susține până în ultima zi a perioadei de suspendare.</p>
-                      <p><strong>Încercări:</strong> Dacă picați testul, îl puteți repeta de mai multe ori, în zile diferite, pe parcursul perioadei de suspendare.</p>
+                    <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 mt-4 text-xs sm:text-sm">
+                      <h4 className="font-bold text-blue-900 mb-2">Procedura actuală (Până la implementarea programării online):</h4>
+                      <p className="mb-2"><strong>Atenție:</strong> Până când sistemul nostru de rezervare online pentru acest serviciu va fi complet activat, <strong>vă recomandăm să depuneți cererea și să vă programați pentru test direct la sediul Serviciului Poliției Rutiere</strong> din județul dumneavoastră, cât mai repede în intervalul celor 20 de zile.</p>
+                      <p>Evaluarea se va efectua utilizând sistemul informatic actual de evaluare teoretică al serviciului nostru.</p>
                     </div>
                   </div>
                 </div>
