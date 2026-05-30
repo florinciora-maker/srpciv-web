@@ -17,6 +17,7 @@ const serviceOptions = [
   "Toate serviciile",
   "Comandă plăcuțe numere",
   "Programare la proba practică",
+  "Programare proba teoretică (reducere suspendare)",
   "Înmatriculare / Transcriere auto",
   "Preschimbare permis conducere"
 ];
@@ -34,7 +35,6 @@ export default function Admin() {
   const [filterService, setFilterService] = useState('Toate serviciile');
   const [isLoading, setIsLoading] = useState(false);
 
-  // Form states for News
   const [newsTitle, setNewsTitle] = useState('');
   const [newsDate, setNewsDate] = useState('');
   const [newsSummary, setNewsSummary] = useState('');

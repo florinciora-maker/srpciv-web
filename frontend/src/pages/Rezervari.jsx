@@ -7,10 +7,10 @@ import { Button } from "../components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { Calendar } from "../components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
-import { CheckCircle2, Calendar as CalendarIcon, Loader2, Clock } from 'lucide-react';
+import { CheckCircle2, Calendar as CalendarIcon, Loader2, Clock, AlertTriangle, FileText, Settings, ShieldAlert } from 'lucide-react';
 import { toast } from "sonner";
 import axios from 'axios';
-import { format, isWeekend, isBefore, startOfDay, isSameDay, lastDayOfMonth, subDays, getDay, parseISO } from 'date-fns';
+import { format, isWeekend, isBefore, startOfDay, isSameDay, lastDayOfMonth, subDays, getDay } from 'date-fns';
 import { ro } from 'date-fns/locale';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -18,24 +18,24 @@ const API = `${BACKEND_URL}/api`;
 
 const serviceDurations = {
   "Comandă plăcuțe numere": 3,
+  "Programare proba teoretică (reducere suspendare)": 5,
   "Programare la proba practică": 5,
   "Înmatriculare / Transcriere auto": 10,
   "Preschimbare permis conducere": 5,
 };
 
-// Sărbători legale 2026 (Zile nelucrătoare)
 const holidays2026 = [
-  new Date(2026, 0, 1), new Date(2026, 0, 2), // Anul Nou
-  new Date(2026, 0, 6), new Date(2026, 0, 7), // Boboteaza, Sf. Ioan
-  new Date(2026, 0, 24), // Ziua Unirii Principatelor
-  new Date(2026, 3, 10), new Date(2026, 3, 13), // Vinerea Mare, Luni Paște
-  new Date(2026, 4, 1), // Ziua Muncii
-  new Date(2026, 5, 1), // Ziua Copilului
-  new Date(2026, 5, 21), new Date(2026, 5, 22), // Rusalii
-  new Date(2026, 7, 15), // Adormirea Maicii Domnului
-  new Date(2026, 10, 30), // Sfântul Andrei
-  new Date(2026, 11, 1), // Ziua Națională
-  new Date(2026, 11, 25), new Date(2026, 11, 26) // Crăciunul
+  new Date(2026, 0, 1), new Date(2026, 0, 2),
+  new Date(2026, 0, 6), new Date(2026, 0, 7),
+  new Date(2026, 0, 24),
+  new Date(2026, 3, 10), new Date(2026, 3, 13),
+  new Date(2026, 4, 1),
+  new Date(2026, 5, 1),
+  new Date(2026, 5, 21), new Date(2026, 5, 22),
+  new Date(2026, 7, 15),
+  new Date(2026, 10, 30),
+  new Date(2026, 11, 1),
+  new Date(2026, 11, 25), new Date(2026, 11, 26)
 ];
 
 export default function Rezervari() {
@@ -60,7 +60,6 @@ export default function Rezervari() {
     }
   }, [queryService]);
 
-  // Reset time if date or service changes
   useEffect(() => {
     setSelectedTime("");
   }, [selectedDate, serviceType]);
@@ -80,7 +79,7 @@ export default function Rezervari() {
     return isWeekend(date) || 
            isBefore(date, startOfDay(new Date())) || 
            isHoliday(date) || 
-           isLastFriday(date); // Ultima vineri din lună (pregătire profesională)
+           isLastFriday(date);
   };
 
   const availableSlots = useMemo(() => {
@@ -90,7 +89,6 @@ export default function Rezervari() {
     const isFriday = getDay(selectedDate) === 5;
     const slots = [];
     
-    // Dimineața: 08:30 - 12:00
     let current = 8 * 60 + 30; // 510
     let endMorning = 12 * 60; // 720
     while (current + duration <= endMorning) {
@@ -98,7 +96,6 @@ export default function Rezervari() {
       current += duration;
     }
     
-    // După-amiaza: 12:30 - 15:30 (L-J) sau 12:30 - 13:30 (Vineri)
     current = 12 * 60 + 30; // 750
     let endAfternoon = isFriday ? 13 * 60 + 30 : 15 * 60 + 30;
     while (current + duration <= endAfternoon) {
@@ -136,10 +133,7 @@ export default function Rezervari() {
         description: `V-ați programat pe ${format(selectedDate, 'dd.MM.yyyy')} la ora ${selectedTime}.`,
       });
     } catch (error) {
-      console.error("Eroare la salvarea rezervării:", error);
-      toast.error("A apărut o eroare", {
-        description: "Nu am putut procesa programarea. Încercați din nou.",
-      });
+      toast.error("A apărut o eroare", { description: "Nu am putut procesa programarea. Încercați din nou." });
     } finally {
       setIsLoading(false);
     }
@@ -196,11 +190,9 @@ export default function Rezervari() {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <h1 className="text-3xl font-bold text-slate-800 border-b pb-4">Rezervare on line servicii</h1>
       
-      <div className="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-lg text-sm text-blue-900 shadow-sm flex flex-col md:flex-row gap-4 items-start">
-        <div className="flex-1">
-          <p className="mb-2"><strong>Atenție:</strong> Sistemul calculează automat durata alocată pentru fiecare tip de serviciu (între 3 și 10 minute). Programul de rezervări on-line exclude sărbătorile legale și ultima zi de vineri din lună (rezervată pregătirii profesionale).</p>
-          <p>La ghișeu, vă rugăm să vă prezentați exact la ora selectată, având asupra dumneavoastră actul de identitate și dosarul complet cu documente.</p>
-        </div>
+      <div className="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-lg text-sm text-blue-900 shadow-sm flex flex-col gap-2 items-start">
+        <p><strong>Atenție:</strong> Sistemul calculează automat durata alocată pentru fiecare tip de serviciu (între 3 și 10 minute). Programul de rezervări on-line exclude sărbătorile legale și ultima zi de vineri din lună (rezervată pregătirii profesionale).</p>
+        <p>La ghișeu, vă rugăm să vă prezentați exact la ora selectată, având asupra dumneavoastră actul de identitate și dosarul complet cu documente.</p>
       </div>
 
       <Card className="shadow-md border-slate-200 mt-8">
@@ -222,99 +214,103 @@ export default function Rezervari() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Comandă plăcuțe numere">Comandă plăcuțe numere (3 min)</SelectItem>
-                    <SelectItem value="Preschimbare permis conducere">Preschimbare permis conducere (5 min)</SelectItem>
                     <SelectItem value="Programare la proba practică">Programare la proba practică (5 min)</SelectItem>
+                    <SelectItem value="Programare proba teoretică (reducere suspendare)">Programare proba teoretică - reducere suspendare (5 min)</SelectItem>
                     <SelectItem value="Înmatriculare / Transcriere auto">Înmatriculare / Transcriere auto (10 min)</SelectItem>
+                    <SelectItem value="Preschimbare permis conducere">Preschimbare permis conducere (5 min)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
+              {/* Panou Informativ Special pentru Reducere Suspendare */}
+              {serviceType === "Programare proba teoretică (reducere suspendare)" && (
+                <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden mt-4 animate-in fade-in zoom-in-95 duration-300">
+                  <div className="bg-amber-500 text-amber-950 font-bold px-4 py-2 flex items-center gap-2 uppercase tracking-wide text-xs">
+                    <Settings className="w-4 h-4" />
+                    Notă: Această funcționalitate urmează a fi implementată în perioada următoare
+                  </div>
+                  <div className="p-5 text-sm text-slate-700 space-y-4">
+                    <p className="font-medium text-slate-900 border-b border-slate-200 pb-2">
+                      Reducerea perioadei de suspendare a permisului de conducere necesită promovarea unui test grilă format din 15 întrebări, unde trebuie să răspundeți corect la cel puțin 13 dintre ele.
+                    </p>
+                    
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div>
+                        <h4 className="font-bold text-blue-800 flex items-center gap-1.5 mb-2"><FileText className="w-4 h-4"/> Condiții și reguli esențiale</h4>
+                        <ul className="space-y-1.5 list-disc list-inside marker:text-blue-500">
+                          <li><strong>Scorul minim:</strong> 13 răspunsuri corecte din 15.</li>
+                          <li><strong>Timp alocat:</strong> 20 de minute.</li>
+                          <li><strong>Tip întrebări:</strong> Grilă, o singură variantă corectă.</li>
+                          <li><strong>Reducerea obținută:</strong> Suspendarea se reduce la 30 de zile (dacă inițial a fost de 60 sau 90).</li>
+                        </ul>
+                      </div>
+                      
+                      <div>
+                        <h4 className="font-bold text-red-700 flex items-center gap-1.5 mb-2"><ShieldAlert className="w-4 h-4"/> Cine NU poate beneficia</h4>
+                        <ul className="space-y-1.5 list-disc list-inside marker:text-red-400">
+                          <li>Ați cumulat din nou 15 puncte penalizare în ultimele 12 luni.</li>
+                          <li>Accident rutier cu pagube condus sub influența alcoolului.</li>
+                          <li>Viteza regulamentară depășită cu &gt;70 km/h.</li>
+                          <li>Nu ați predat permisul în termen de 5 zile de la procesul-verbal.</li>
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 mt-4">
+                      <h4 className="font-bold text-blue-900 mb-2">Unde și când se susține examenul:</h4>
+                      <p className="mb-2"><strong>Locație:</strong> La serviciul poliției rutiere din județul care vă are în evidență (sau cel pe raza căruia a fost săvârșită fapta). Evaluarea se va face folosind <strong>sistemul informatic actual de evaluare teoretică</strong> al serviciului nostru.</p>
+                      <p className="mb-2"><strong>Programare:</strong> Testul se poate susține până în ultima zi a perioadei de suspendare.</p>
+                      <p><strong>Încercări:</strong> Dacă picați testul, îl puteți repeta de mai multe ori, în zile diferite, pe parcursul perioadei de suspendare.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="lastName" className="text-slate-700">Nume *</Label>
-                  <Input 
-                    id="lastName" 
-                    placeholder="ex: Popescu" 
-                    required 
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                  />
+                  <Input id="lastName" placeholder="ex: Popescu" required value={lastName} onChange={(e) => setLastName(e.target.value)} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="firstName" className="text-slate-700">Prenume *</Label>
-                  <Input 
-                    id="firstName" 
-                    placeholder="ex: Ion" 
-                    required 
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                  />
+                  <Input id="firstName" placeholder="ex: Ion" required value={firstName} onChange={(e) => setFirstName(e.target.value)} />
                 </div>
               </div>
 
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="cnp" className="text-slate-700">CNP / CUI *</Label>
-                  <Input 
-                    id="cnp" 
-                    placeholder="Introduceți CNP-ul" 
-                    required 
-                    maxLength={13}
-                    value={cnp}
-                    onChange={(e) => setCnp(e.target.value)}
-                  />
+                  <Input id="cnp" placeholder="Introduceți CNP-ul" required maxLength={13} value={cnp} onChange={(e) => setCnp(e.target.value)} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email" className="text-slate-700">Adresă de E-mail *</Label>
-                  <Input 
-                    id="email" 
-                    type="email" 
-                    placeholder="nume@exemplu.ro" 
-                    required 
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
+                  <Input id="email" type="email" placeholder="nume@exemplu.ro" required value={email} onChange={(e) => setEmail(e.target.value)} />
                 </div>
               </div>
             </div>
 
             {/* Secțiunea 2: Data și Ora */}
-            <div className="space-y-6 pt-4">
+            <div className="space-y-6 pt-4 border-t border-slate-100">
               <h3 className="text-lg font-medium text-slate-800 border-b pb-2">2. Alegerea datei și a intervalului orar</h3>
               
               <div className="grid md:grid-cols-2 gap-8 items-start">
-                {/* Selector Dată */}
                 <div className="space-y-3">
                   <Label className="text-slate-700">Data dorită *</Label>
                   <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
                     <PopoverTrigger asChild>
-                      <Button
-                        variant={"outline"}
-                        className={`w-full justify-start text-left font-normal ${!selectedDate && "text-muted-foreground"}`}
-                      >
+                      <Button variant={"outline"} className={`w-full justify-start text-left font-normal ${!selectedDate && "text-muted-foreground"}`}>
                         <CalendarIcon className="mr-2 h-4 w-4" />
                         {selectedDate ? format(selectedDate, "PPP", { locale: ro }) : <span>Alegeți o zi lucrătoare</span>}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={selectedDate}
-                        onSelect={(date) => {
-                          setSelectedDate(date);
-                          setIsCalendarOpen(false);
-                        }}
-                        disabled={isDateDisabled}
-                        initialFocus
-                        locale={ro}
-                      />
+                      <Calendar mode="single" selected={selectedDate} onSelect={(date) => { setSelectedDate(date); setIsCalendarOpen(false); }} disabled={isDateDisabled} initialFocus locale={ro} />
                     </PopoverContent>
                   </Popover>
                   {!serviceType && <p className="text-sm text-slate-500 italic">Selectați un serviciu pentru a vedea disponibilitatea.</p>}
                   {selectedDate && <p className="text-sm text-slate-500">Ați selectat data: <span className="font-semibold">{format(selectedDate, "dd MMMM yyyy", { locale: ro })}</span></p>}
                 </div>
 
-                {/* Selector Oră */}
                 <div className="space-y-3">
                   <Label className="text-slate-700">Ora dorită *</Label>
                   <div className="bg-slate-50 border rounded-lg p-4 h-64 overflow-y-auto">
@@ -335,9 +331,7 @@ export default function Rezervari() {
                             type="button"
                             onClick={() => setSelectedTime(time)}
                             className={`py-2 px-1 text-sm font-medium rounded-md border transition-colors ${
-                              selectedTime === time 
-                              ? 'bg-blue-600 text-white border-blue-600' 
-                              : 'bg-white text-slate-700 border-slate-200 hover:border-blue-400 hover:bg-blue-50'
+                              selectedTime === time ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200 hover:border-blue-400 hover:bg-blue-50'
                             }`}
                           >
                             {time}
@@ -353,14 +347,7 @@ export default function Rezervari() {
 
             <div className="pt-6 border-t border-slate-200 flex justify-end">
               <Button type="submit" disabled={isLoading || !selectedDate || !selectedTime} className="bg-blue-600 hover:bg-blue-700 text-white min-w-[200px] h-12 text-base shadow-md">
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    Se procesează...
-                  </>
-                ) : (
-                  "Finalizează Programarea"
-                )}
+                {isLoading ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Se procesează...</> : "Finalizează Programarea"}
               </Button>
             </div>
           </form>
