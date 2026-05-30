@@ -224,6 +224,59 @@ export default function Rezervari() {
                 </Select>
               </div>
 
+              {/* Panou Informativ Special pentru Comanda Placute Numere */}
+              {serviceType === "Comandă plăcuțe numere" && (
+                <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden mt-4 animate-in fade-in zoom-in-95 duration-300">
+                  <div className="bg-emerald-600 text-white font-bold px-4 py-2 flex items-center gap-2 uppercase tracking-wide text-xs">
+                    <ShieldAlert className="w-4 h-4" />
+                    Informații Importante: Emitere plăcuțe de înmatriculare
+                  </div>
+                  <div className="p-5 text-sm text-slate-700 space-y-4">
+                    <p className="font-medium text-slate-900 border-b border-slate-200 pb-2">
+                      Da, există posibilitatea comandării și confecționării unor plăcuțe noi cu același număr de înmatriculare. Emiterea acestora se face <strong>exclusiv</strong> prin intermediul serviciului nostru.
+                    </p>
+                    
+                    <div className="bg-red-50 text-red-800 p-3 rounded-lg border border-red-200 flex gap-3 text-xs sm:text-sm">
+                      <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                      <p><strong>Atenție!</strong> Este <strong>strict interzisă și ilegală</strong> apelarea la firme private care realizează plăcuțe "decorative", deoarece acestea nu dețin elementele de siguranță oficiale (stema României și marcajul de conformitate).</p>
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-6 mt-4">
+                      <div>
+                        <h4 className="font-bold text-blue-800 flex items-center gap-1.5 mb-2"><FileText className="w-4 h-4"/> Acte necesare la ghișeu</h4>
+                        <ul className="space-y-1.5 list-disc list-inside marker:text-blue-500 text-xs sm:text-sm">
+                          <li><strong>Actul de identitate</strong> al proprietarului (în original).</li>
+                          <li><strong>Certificatul de înmatriculare</strong> (talonul, în original).</li>
+                          <li><strong>Cartea de Identitate a Vehiculului</strong> (CIV) (în original).</li>
+                          <li><strong>Dovada plății</strong> contravalorii plăcuțelor (dacă s-a plătit online).</li>
+                          <li><strong>Plăcuțele vechi</strong> (dacă motivul schimbării este deteriorarea, ele se predau obligatoriu la ghișeu pentru a fi distruse).</li>
+                        </ul>
+                        <div className="mt-2 bg-blue-50 p-2 rounded border border-blue-100 text-xs font-medium text-blue-900">
+                          <strong>NOUTATE:</strong> Cererea combinată cu declarația (pentru furt/pierdere/deteriorare) <strong>este emisă direct de sistemul nostru informatic</strong> și o veți semna direct la ghișeu la depunerea documentelor!
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-4">
+                        <div>
+                          <h4 className="font-bold text-emerald-700 flex items-center gap-1.5 mb-2"><FileText className="w-4 h-4"/> Costul noilor plăcuțe</h4>
+                          <p className="text-xs sm:text-sm mb-2">Taxa se achită pe loc la ghișeu sau online (ex: pe Ghișeul.ro):</p>
+                          <ul className="space-y-1.5 list-none p-0 text-xs sm:text-sm">
+                            <li className="flex justify-between border-b border-slate-100 pb-1"><span>Plăcuță Tip A (dreptunghiulară autoturism):</span> <strong>26 lei / buc</strong></li>
+                            <li className="flex justify-between border-b border-slate-100 pb-1"><span>Set complet Tip A (2 bucăți):</span> <strong>52 lei / set</strong></li>
+                            <li className="flex justify-between border-b border-slate-100 pb-1"><span>Plăcuță Tip B (pătrată - ex. SUV-uri spate):</span> <strong>27 lei / buc</strong></li>
+                            <li className="flex justify-between border-b border-slate-100 pb-1"><span>Plăcuță Tip C (motociclete):</span> <strong>22 lei / buc</strong></li>
+                          </ul>
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-blue-800 flex items-center gap-1.5 mb-1"><Clock className="w-4 h-4"/> Timpul de eliberare</h4>
+                          <p className="text-xs sm:text-sm">De regulă, noile numere sunt gata extrem de repede, adesea <strong>în aceeași zi</strong> (în câteva ore de la depunerea actelor, în funcție de volumul de lucru).</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Panou Informativ Special pentru Reducere Suspendare */}
               {serviceType === "Programare proba teoretică (reducere suspendare)" && (
                 <div className="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden mt-4 animate-in fade-in zoom-in-95 duration-300">
