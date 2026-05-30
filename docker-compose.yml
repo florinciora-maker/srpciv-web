@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6.0
+    container_name: srpciv_mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: AdminSuperSecretPassword2026!
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - srpciv_network
+
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: srpciv_backend
+    restart: unless-stopped
+    environment:
+      - MONGO_URL=mongodb://admin:AdminSuperSecretPassword2026!@mongodb:27017/
+      - DB_NAME=srpciv
+      - SMTP_SERVER=10.10.0.7  # Am pus IP-ul local pe care mi l-ai dat in screenshot, deoarece vor fi pe aceeasi retea MAI
+      - SMTP_PORT=465
+      - SMTP_USER=rezervari@srpcivgorj.ro
+      - SMTP_PASS=RezervarY#*#2020#*#!
+    depends_on:
+      - mongodb
+    networks:
+      - srpciv_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: srpciv_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    networks:
+      - srpciv_network
+
+networks:
+  srpciv_network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
