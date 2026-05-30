@@ -216,8 +216,10 @@ export default function Rezervari() {
                     <SelectItem value="Comandă plăcuțe numere">Comandă plăcuțe numere (3 min)</SelectItem>
                     <SelectItem value="Programare la proba practică">Programare la proba practică (5 min)</SelectItem>
                     <SelectItem value="Programare proba teoretică (reducere suspendare)">Programare proba teoretică - reducere suspendare (5 min)</SelectItem>
+                    {/* Funcționalități ascunse temporar, gata de activare pe viitor:
                     <SelectItem value="Înmatriculare / Transcriere auto">Înmatriculare / Transcriere auto (10 min)</SelectItem>
                     <SelectItem value="Preschimbare permis conducere">Preschimbare permis conducere (5 min)</SelectItem>
+                    */}
                   </SelectContent>
                 </Select>
               </div>
@@ -258,8 +260,7 @@ export default function Rezervari() {
 
                     <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 mt-4 text-xs sm:text-sm">
                       <h4 className="font-bold text-blue-900 mb-2">Procedura actuală (Până la implementarea programării online):</h4>
-                      <p className="mb-2"><strong>Atenție:</strong> Până când sistemul nostru de rezervare online pentru acest serviciu va fi complet activat, <strong>vă recomandăm să depuneți cererea și să vă programați pentru test direct la sediul Serviciului Poliției Rutiere</strong> din județul dumneavoastră, cât mai repede în intervalul celor 20 de zile.</p>
-                      <p>Evaluarea se va efectua utilizând sistemul informatic actual de evaluare teoretică al serviciului nostru.</p>
+                      <p className="mb-0"><strong>Atenție:</strong> Până când sistemul nostru de rezervare online pentru acest serviciu va fi complet activat, <strong>vă recomandăm să depuneți cererea și să vă programați pentru test direct la sediul Serviciului Poliției Rutiere</strong> din județul dumneavoastră, cât mai repede în intervalul celor 20 de zile.</p>
                     </div>
                   </div>
                 </div>

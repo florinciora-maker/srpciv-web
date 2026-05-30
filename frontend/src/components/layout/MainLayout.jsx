@@ -55,8 +55,9 @@ const SidebarMenus = {
     { label: 'Comandă plăcuțe numere', path: '/rezervari?service=Comandă plăcuțe numere' },
     { label: 'Programare la proba teoretică', path: '/rezervari?service=Programare proba teoretică (reducere suspendare)' },
     { label: 'Programare la proba practică', path: '/rezervari?service=Programare la proba practică' },
-    { label: 'Înmatriculare / Transcriere', path: '/rezervari?service=Înmatriculare / Transcriere auto' },
-    { label: 'Preschimbare permis', path: '/rezervari?service=Preschimbare permis conducere' },
+    // Dezactivate temporar:
+    // { label: 'Înmatriculare / Transcriere', path: '/rezervari?service=Înmatriculare / Transcriere auto' },
+    // { label: 'Preschimbare permis', path: '/rezervari?service=Preschimbare permis conducere' },
   ]
 };
 
