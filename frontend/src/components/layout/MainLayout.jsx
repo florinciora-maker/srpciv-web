@@ -83,12 +83,12 @@ const MainLayout = () => {
           </svg>
         </div>
         
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 relative z-10">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 relative z-10">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-2">
             
             {/* Stanga: MAI */}
             <div className="text-center md:text-right flex-1">
-              <h2 className="text-sm md:text-lg font-bold tracking-wide text-white uppercase drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">
+              <h2 className="text-xs md:text-sm font-bold tracking-wide text-white uppercase drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">
                 Ministerul Afacerilor Interne
               </h2>
             </div>
@@ -98,24 +98,24 @@ const MainLayout = () => {
               <img 
                 src="https://customer-assets.emergentagent.com/job_civgor-proto/artifacts/p0zo33qf_Coat_of_arms_of_Romania.svg" 
                 alt="Stema României" 
-                className="h-24 w-auto drop-shadow-[0_0_15px_rgba(255,255,255,0.3)] filter brightness-110"
+                className="h-16 w-auto drop-shadow-[0_0_10px_rgba(255,255,255,0.3)] filter brightness-110"
               />
             </div>
 
             {/* Dreapta: Institutia Prefectului */}
             <div className="text-center md:text-left flex-1">
-              <h2 className="text-sm md:text-lg font-bold tracking-wide text-white uppercase drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">
+              <h2 className="text-xs md:text-sm font-bold tracking-wide text-white uppercase drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)]">
                 Instituția Prefectului - Județul Gorj
               </h2>
             </div>
             
           </div>
 
-          <div className="mt-3 text-center border-t border-white/30 pt-3">
-            <h1 className="text-lg md:text-xl font-extrabold text-white uppercase tracking-wider drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+          <div className="mt-1 text-center border-t border-white/20 pt-1">
+            <h1 className="text-base md:text-lg font-extrabold text-white uppercase tracking-wider drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
               Serviciul Public Comunitar
             </h1>
-            <h3 className="text-xs md:text-sm text-yellow-300 font-bold uppercase tracking-widest drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] mt-0.5">
+            <h3 className="text-[10px] md:text-xs text-yellow-300 font-bold uppercase tracking-widest drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] mt-0.5">
               Regim Permise de Conducere și Înmatriculare a Vehiculelor
             </h3>
           </div>
@@ -131,9 +131,9 @@ const MainLayout = () => {
                   <Link
                     key={link.path + link.label}
                     to={link.path}
-                    className={`flex items-center gap-1.5 px-3 py-3 text-xs md:text-sm font-semibold transition-all uppercase tracking-wider text-center ${
+                    className={`flex items-center gap-1.5 px-3 py-2 text-[10px] md:text-xs font-semibold transition-all uppercase tracking-wider text-center ${
                       isActive 
-                      ? 'bg-blue-600/80 text-white shadow-[inset_0_-3px_0_0_rgba(250,204,21,1)]' 
+                      ? 'bg-blue-600/80 text-white shadow-[inset_0_-2px_0_0_rgba(250,204,21,1)]' 
                       : 'text-slate-300 hover:bg-white/10 hover:text-white'
                     }`}
                   >
