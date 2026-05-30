@@ -71,5 +71,5 @@ body {
     #b30f21 100%    /* Rosu umbrit */
   );
   background-size: 300% 300%;
-  animation: wave-flag 12s ease-in-out infinite;
+  animation: wave-flag 6s ease-in-out infinite;
 }

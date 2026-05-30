@@ -190,7 +190,8 @@ const MainLayout = () => {
       {/* Footer */}
       <footer className="bg-[#001B3A] text-slate-400 py-6 text-sm mt-auto border-t-4 border-blue-600">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
-          <p className="mb-2 font-semibold text-slate-300">© {new Date().getFullYear()} Instituția Prefectului - Județul Gorj.</p>
+          <p className="font-semibold text-slate-300">© {new Date().getFullYear()} Instituția Prefectului - Județul Gorj.</p>
+          <p className="mb-4 text-xs text-slate-400 mt-1">Serviciul Public Comunitar Regim Permise de Conducere și Înmatriculare a Vehiculelor Gorj</p>
           <div className="flex flex-wrap justify-center gap-4 text-xs font-medium">
             <Link to="#" className="hover:text-yellow-400 transition-colors">Politica de confidențialitate</Link>
             <span className="text-slate-600">|</span>

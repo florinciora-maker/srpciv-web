@@ -25,7 +25,7 @@ export default function Contact() {
               <Phone className="w-5 h-5 text-blue-300 flex-shrink-0 mt-1" />
               <div>
                 <p className="font-medium">Telefon / Fax:</p>
-                <p className="text-blue-100 text-sm">0253-222.033<br/>0253-222.074<br/>0253-222.075</p>
+                <p className="text-blue-100 text-sm">0253.222.033</p>
               </div>
             </div>
 
