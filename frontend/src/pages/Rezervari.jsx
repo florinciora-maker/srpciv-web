@@ -17,7 +17,7 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const serviceDurations = {
-  "Comandă plăcuțe numere": 3,
+  "Comandă plăcuțe numere": 5,
   "Programare proba teoretică (reducere suspendare)": 5,
   "Programare la proba practică": 5,
   "Înmatriculare / Transcriere auto": 10,
@@ -213,7 +213,7 @@ export default function Rezervari() {
                     <SelectValue placeholder="Selectați serviciul" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Comandă plăcuțe numere">Comandă plăcuțe numere (3 min)</SelectItem>
+                    <SelectItem value="Comandă plăcuțe numere">Comandă plăcuțe numere (5 min)</SelectItem>
                     <SelectItem value="Programare la proba practică">Programare la proba practică (5 min)</SelectItem>
                     <SelectItem value="Programare proba teoretică (reducere suspendare)">Programare proba teoretică - reducere suspendare (5 min)</SelectItem>
                     {/* Funcționalități ascunse temporar, gata de activare pe viitor:
