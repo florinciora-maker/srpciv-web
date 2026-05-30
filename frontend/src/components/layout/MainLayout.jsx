@@ -151,13 +151,13 @@ const MainLayout = () => {
       <div className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex flex-col md:flex-row gap-6">
         
         {/* Sidebar */}
-        <aside className="w-full md:w-64 flex-shrink-0">
+        <aside className="w-full md:w-72 flex-shrink-0">
           <div className="bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden sticky top-6">
-            <div className="bg-slate-100 p-3 border-b border-slate-200 flex items-center gap-2">
-              <Menu className="w-4 h-4 text-blue-900" />
-              <h3 className="font-bold text-blue-900 uppercase text-xs tracking-wider">Meniu Secțiune</h3>
+            <div className="bg-slate-100 p-4 border-b border-slate-200 flex items-center gap-2">
+              <Menu className="w-5 h-5 text-blue-900" />
+              <h3 className="font-bold text-blue-900 uppercase text-sm tracking-wider">Meniu Secțiune</h3>
             </div>
-            <nav className="flex flex-col p-1.5">
+            <nav className="flex flex-col p-2">
               {currentSidebarMenu.map((item, index) => {
                 const searchStr = location.search;
                 const isActive = item.path.includes('?') 
@@ -168,12 +168,12 @@ const MainLayout = () => {
                   <Link
                     key={index}
                     to={item.path}
-                    className={`flex items-center justify-between px-3 py-2.5 text-xs rounded-lg transition-colors group ${
-                      isActive ? 'bg-blue-50 text-blue-700 font-bold border-l-4 border-blue-600' : 'text-slate-600 hover:bg-slate-50 hover:text-blue-700 font-medium'
+                    className={`flex items-center justify-between px-4 py-3.5 text-sm rounded-lg transition-colors group ${
+                      isActive ? 'bg-blue-50 text-blue-700 font-bold border-l-4 border-blue-600' : 'text-slate-700 hover:bg-slate-50 hover:text-blue-700 font-medium'
                     }`}
                   >
                     <span>{item.label}</span>
-                    <ChevronRight className={`w-3.5 h-3.5 transition-opacity ${isActive ? 'opacity-100 text-blue-600' : 'opacity-0 group-hover:opacity-100'}`} />
+                    <ChevronRight className={`w-4 h-4 transition-opacity ${isActive ? 'opacity-100 text-blue-600' : 'opacity-0 group-hover:opacity-100'}`} />
                   </Link>
                 );
               })}
